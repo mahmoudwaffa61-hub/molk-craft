@@ -112,6 +112,13 @@
         color:#dff7ea;opacity:.34;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 </style>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050a0e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -1392,6 +1399,9 @@ MENU_READY=true;
 updateMenuLines();
 applyLang();
 menuAnimStart();
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
 </body>
 </html>
