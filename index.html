@@ -627,7 +627,7 @@ function netSync(){
     var b=null;
     for(var k=0;k<bots.length;k++){ if(bots[k].net===id2){b=bots[k];break;} }
     if(!b){ b={net:id2,hp:p.h,team:p.tm,fire:1,hurt:0,walk:0,dir:0,x:p.x,y:p.y}; bots.push(b); }
-    b.x=p.x;b.y=p.y;b.dir=p.d;b.hp=p.h;b.team=p.tm;
+    b.x=p.x;b.y=p.y;b.dir=p.d;b.hp=p.h;b.team=1;
     b.walk=(b.walk||0)+0.08;
   }
   netT-=0.016;
