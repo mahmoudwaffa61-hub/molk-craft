@@ -1,5 +1,5 @@
-const CACHE='molkcraft-v5';
-const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE='molkcraft-v6';
+const ASSETS=['./','./index.html','./manifest.json','./icon-192-hat.png','./icon-512-hat.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()).catch(()=>self.skipWaiting()));
 });
