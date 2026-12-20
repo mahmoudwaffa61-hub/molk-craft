@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mahmoudwaffa61-hub.github.io/molk-craft/sitemap.xml
