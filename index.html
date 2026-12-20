@@ -125,6 +125,19 @@
     border:2px solid rgba(255,255,255,.34);box-shadow:0 10px 26px rgba(214,50,30,.4);
     z-index:9;user-select:none;-webkit-user-select:none;touch-action:none;letter-spacing:.5px}
   #fireBtn.on{display:flex}
+  #jumpBtn,#shiftBtn{position:fixed;width:66px;height:66px;border-radius:50%;display:none;
+    align-items:center;justify-content:center;font-family:inherit;font-weight:800;font-size:13px;
+    color:#eef8ff;border:2px solid rgba(255,255,255,.3);z-index:9;letter-spacing:.3px;
+    user-select:none;-webkit-user-select:none;touch-action:none}
+  #jumpBtn{right:26px;bottom:calc(env(safe-area-inset-bottom,0px) + 134px);
+    background:radial-gradient(circle at 34% 28%,#59c9ff,#1c6fb0 72%);
+    box-shadow:0 8px 20px rgba(28,111,176,.42)}
+  #shiftBtn{right:126px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);
+    background:radial-gradient(circle at 34% 28%,#8fe3a1,#2f8f52 72%);
+    box-shadow:0 8px 20px rgba(47,143,82,.42)}
+  #jumpBtn.on,#shiftBtn.on{display:flex}
+  #jumpBtn.act{transform:scale(.93);filter:brightness(1.15)}
+  #shiftBtn.act{filter:brightness(1.3);border-color:#c8ffd8}
   #fireBtn.act{transform:scale(.93);filter:brightness(1.15)}
 </style>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -142,6 +155,8 @@
   <div class="pill" id="pauseBtn">⏸</div>
 </div>
 
+<div id="jumpBtn">نط</div>
+<div id="shiftBtn">شيفت</div>
 <div id="fireBtn">اضرب</div>
 
 <!-- ===== MAIN MENU ===== -->
@@ -267,7 +282,7 @@
 </div>
 
 <script>
-const I18N={"ar": {"how": "طريقة اللعب", "diff": "الصعوبة", "easy": "سهل", "med": "متوسط", "hard": "صعب", "color": "لونك", "back": "رجوع", "pause": "وقفة", "resume": "استكمال", "menu": "القائمة", "over": "خلصت اللعبة", "killed": "قتلت", "survived": "عشت", "best": "أحسن نتيجة", "again": "العب تاني", "move": "حركة", "moveV": "اسحب صباعك في أي مكان", "shoot": "الضرب", "shootV": "تلقائي على أقرب عدو", "kb": "الكيبورد", "kbV": "WASD أو الأسهم", "weap": "أسلحة", "weapV": "صناديق بتنزل من الأعداء", "upg": "ترقيات", "upgV": "100 AKM · 300 عصا · 600 قناصة · 1000 صواريخ · 1500 ليزر", "win": "الفوز", "winV": "اقتل أكبر عدد وابقى واقف", "credit": "صنع", "kills": "قتلة", "lang": "اللغة", "w_sword": "سيف", "w_bow": "قوس", "w_shotgun": "بندقية", "w_staff": "عصا سحرية", "w_cannon": "مدفع", "w_sniper": "قناصة", "w_rocket": "مدفع صواريخ", "w_laser": "ليزر"}, "en": {"how": "How to play", "diff": "Difficulty", "easy": "Easy", "med": "Normal", "hard": "Hard", "color": "Your color", "back": "Back", "pause": "Paused", "resume": "Resume", "menu": "Menu", "over": "Game over", "killed": "Kills", "survived": "Time", "best": "Best", "again": "Play again", "move": "Move", "moveV": "Drag anywhere on the screen", "shoot": "Shoot", "shootV": "Automatic at the nearest enemy", "kb": "Keyboard", "kbV": "WASD or arrows", "weap": "Weapons", "weapV": "Crates drop from enemies", "upg": "Upgrades", "upgV": "100 AKM · 300 staff · 600 sniper · 1000 rocket · 1500 laser", "win": "Goal", "winV": "Kill the most and stay alive", "credit": "By", "kills": "kills", "lang": "Language", "w_sword": "Sword", "w_bow": "Bow", "w_shotgun": "Shotgun", "w_staff": "Staff", "w_cannon": "Cannon", "w_sniper": "Sniper", "w_rocket": "Rocket", "w_laser": "Laser"}, "es": {"how": "Cómo jugar", "diff": "Dificultad", "easy": "Fácil", "med": "Normal", "hard": "Difícil", "color": "Tu color", "back": "Atrás", "pause": "Pausa", "resume": "Continuar", "menu": "Menú", "over": "Fin del juego", "killed": "Muertes", "survived": "Tiempo", "best": "Récord", "again": "Jugar otra vez", "move": "Mover", "moveV": "Arrastra en cualquier lado", "shoot": "Disparar", "shootV": "Automático al enemigo más cercano", "kb": "Teclado", "kbV": "WASD o flechas", "weap": "Armas", "weapV": "Cajas de los enemigos", "upg": "Mejoras", "upgV": "100 AKM · 300 bastón · 600 francotirador · 1000 cohetes · 1500 láser", "win": "Meta", "winV": "Mata más y sigue vivo", "credit": "Por", "kills": "muertes", "lang": "Idioma", "w_sword": "Espada", "w_bow": "Arco", "w_shotgun": "Escopeta", "w_staff": "Bastón", "w_cannon": "Cañón", "w_sniper": "Francotirador", "w_rocket": "Cohetes", "w_laser": "Láser"}, "fr": {"how": "Comment jouer", "diff": "Difficulté", "easy": "Facile", "med": "Normal", "hard": "Difficile", "color": "Ta couleur", "back": "Retour", "pause": "Pause", "resume": "Reprendre", "menu": "Menu", "over": "Partie terminée", "killed": "Éliminés", "survived": "Temps", "best": "Record", "again": "Rejouer", "move": "Bouger", "moveV": "Glisse n'importe où", "shoot": "Tirer", "shootV": "Auto sur l'ennemi le plus proche", "kb": "Clavier", "kbV": "WASD ou flèches", "weap": "Armes", "weapV": "Caisses des ennemis", "upg": "Améliorations", "upgV": "100 AKM · 300 bâton · 600 sniper · 1000 roquettes · 1500 laser", "win": "But", "winV": "Tue le plus et reste en vie", "credit": "Par", "kills": "éliminés", "lang": "Langue", "w_sword": "Épée", "w_bow": "Arc", "w_shotgun": "Fusil", "w_staff": "Bâton", "w_cannon": "Canon", "w_sniper": "Sniper", "w_rocket": "Roquettes", "w_laser": "Laser"}, "de": {"how": "Spielanleitung", "diff": "Schwierigkeit", "easy": "Leicht", "med": "Normal", "hard": "Schwer", "color": "Deine Farbe", "back": "Zurück", "pause": "Pause", "resume": "Weiter", "menu": "Menü", "over": "Spiel vorbei", "killed": "Kills", "survived": "Zeit", "best": "Rekord", "again": "Nochmal", "move": "Bewegen", "moveV": "Irgendwo ziehen", "shoot": "Schießen", "shootV": "Automatisch auf den nächsten Feind", "kb": "Tastatur", "kbV": "WASD oder Pfeile", "weap": "Waffen", "weapV": "Kisten von Feinden", "upg": "Upgrades", "upgV": "100 AKM · 300 Stab · 600 Sniper · 1000 Raketen · 1500 Laser", "win": "Ziel", "winV": "Töte am meisten und bleib am Leben", "credit": "Von", "kills": "Kills", "lang": "Sprache", "w_sword": "Schwert", "w_bow": "Bogen", "w_shotgun": "Schrotflinte", "w_staff": "Stab", "w_cannon": "Kanone", "w_sniper": "Sniper", "w_rocket": "Raketen", "w_laser": "Laser"}, "tr": {"how": "Nasıl oynanır", "diff": "Zorluk", "easy": "Kolay", "med": "Normal", "hard": "Zor", "color": "Rengin", "back": "Geri", "pause": "Duraklat", "resume": "Devam", "menu": "Menü", "over": "Oyun bitti", "killed": "Öldürme", "survived": "Süre", "best": "Rekor", "again": "Tekrar oyna", "move": "Hareket", "moveV": "Ekranın herhangi bir yerine sürükle", "shoot": "Ateş", "shootV": "En yakın düşmana otomatik", "kb": "Klavye", "kbV": "WASD veya oklar", "weap": "Silahlar", "weapV": "Düşmanlardan kutu düşer", "upg": "Yükseltmeler", "upgV": "100 AKM · 300 asa · 600 keskin nişancı · 1000 roket · 1500 lazer", "win": "Amaç", "winV": "En çok öldür ve hayatta kal", "credit": "Yapan", "kills": "öldürme", "lang": "Dil", "w_sword": "Kılıç", "w_bow": "Yay", "w_shotgun": "Tüfek", "w_staff": "Asa", "w_cannon": "Top", "w_sniper": "Keskin Nişancı", "w_rocket": "Roket", "w_laser": "Lazer"}, "ru": {"how": "Как играть", "diff": "Сложность", "easy": "Легко", "med": "Средне", "hard": "Сложно", "color": "Твой цвет", "back": "Назад", "pause": "Пауза", "resume": "Продолжить", "menu": "Меню", "over": "Игра окончена", "killed": "Убийств", "survived": "Время", "best": "Рекорд", "again": "Играть снова", "move": "Движение", "moveV": "Тяни в любом месте экрана", "shoot": "Стрельба", "shootV": "Авто по ближайшему врагу", "kb": "Клавиатура", "kbV": "WASD или стрелки", "weap": "Оружие", "weapV": "Ящики выпадают из врагов", "upg": "Улучшения", "upgV": "100 AKM · 300 посох · 600 снайперка · 1000 ракеты · 1500 лазер", "win": "Цель", "winV": "Убей больше и выживи", "credit": "Автор", "kills": "убийств", "lang": "Язык", "w_sword": "Меч", "w_bow": "Лук", "w_shotgun": "Дробовик", "w_staff": "Посох", "w_cannon": "Пушка", "w_sniper": "Снайперка", "w_rocket": "Ракеты", "w_laser": "Лазер"}, "hi": {"how": "कैसे खेलें", "diff": "कठिनाई", "easy": "आसान", "med": "सामान्य", "hard": "कठिन", "color": "तुम्हारा रंग", "back": "वापस", "pause": "रुका हुआ", "resume": "जारी रखें", "menu": "मेन्यू", "over": "खेल खत्म", "killed": "किल", "survived": "समय", "best": "सर्वश्रेष्ठ", "again": "फिर खेलें", "move": "चलना", "moveV": "कहीं भी खींचें", "shoot": "गोली", "shootV": "सबसे नज़दीकी दुश्मन पर अपने आप", "kb": "कीबोर्ड", "kbV": "WASD या तीर", "weap": "हथियार", "weapV": "दुश्मनों से बॉक्स गिरते हैं", "upg": "अपग्रेड", "upgV": "100 AKM · 300 छड़ी · 600 स्नाइपर · 1000 रॉकेट · 1500 लेज़र", "win": "लक्ष्य", "winV": "सबसे ज़्यादा मारो और ज़िंदा रहो", "credit": "बनाया", "kills": "किल", "lang": "भाषा", "w_sword": "तलवार", "w_bow": "धनुष", "w_shotgun": "बंदूक", "w_staff": "छड़ी", "w_cannon": "तोप", "w_sniper": "स्नाइपर", "w_rocket": "रॉकेट", "w_laser": "लेज़र"}, "zh": {"how": "玩法", "diff": "难度", "easy": "简单", "med": "普通", "hard": "困难", "color": "你的颜色", "back": "返回", "pause": "暂停", "resume": "继续", "menu": "菜单", "over": "游戏结束", "killed": "击杀", "survived": "时间", "best": "最佳", "again": "再玩一次", "move": "移动", "moveV": "在任意位置拖动", "shoot": "射击", "shootV": "自动瞄准最近的敌人", "kb": "键盘", "kbV": "WASD 或方向键", "weap": "武器", "weapV": "敌人掉落箱子", "upg": "升级", "upgV": "100 AKM · 300 法杖 · 600 狙击枪 · 1000 火箭 · 1500 激光", "win": "目标", "winV": "杀得最多并活下来", "credit": "作者", "kills": "击杀", "lang": "语言", "w_sword": "剑", "w_bow": "弓", "w_shotgun": "霰弹枪", "w_staff": "法杖", "w_cannon": "加农炮", "w_sniper": "狙击枪", "w_rocket": "火箭", "w_laser": "激光"}, "pt": {"how": "Como jogar", "diff": "Dificuldade", "easy": "Fácil", "med": "Normal", "hard": "Difícil", "color": "Sua cor", "back": "Voltar", "pause": "Pausado", "resume": "Continuar", "menu": "Menu", "over": "Fim de jogo", "killed": "Abates", "survived": "Tempo", "best": "Recorde", "again": "Jogar de novo", "move": "Mover", "moveV": "Arraste em qualquer lugar", "shoot": "Atirar", "shootV": "Automático no inimigo mais próximo", "kb": "Teclado", "kbV": "WASD ou setas", "weap": "Armas", "weapV": "Caixas dos inimigos", "upg": "Melhorias", "upgV": "100 AKM · 300 cajado · 600 sniper · 1000 foguetes · 1500 laser", "win": "Objetivo", "winV": "Mate mais e continue vivo", "credit": "Por", "kills": "abates", "lang": "Idioma", "w_sword": "Espada", "w_bow": "Arco", "w_shotgun": "Escopeta", "w_staff": "Cajado", "w_cannon": "Canhão", "w_sniper": "Sniper", "w_rocket": "Foguetes", "w_laser": "Laser"}};
+const I18N={"ar": {"how": "طريقة اللعب", "diff": "الصعوبة", "easy": "سهل", "med": "متوسط", "hard": "صعب", "color": "لونك", "back": "رجوع", "pause": "وقفة", "resume": "استكمال", "menu": "القائمة", "over": "خلصت اللعبة", "killed": "قتلت", "survived": "عشت", "best": "أحسن نتيجة", "again": "العب تاني", "move": "حركة", "moveV": "زرار الحركة تحت شمال، ثابت في مكانه", "shoot": "الضرب", "shootV": "اسحب الناحية اليمين تهدف، والزرار الأحمر بيضرب", "kb": "الكيبورد", "kbV": "WASD أو الأسهم", "weap": "أسلحة", "weapV": "صناديق بتنزل من الأعداء", "upg": "ترقيات", "upgV": "100 AKM · 300 عصا · 600 قناصة · 1000 صواريخ · 1500 ليزر", "win": "الفوز", "winV": "اقتل أكبر عدد وابقى واقف", "credit": "صنع", "kills": "قتلة", "lang": "اللغة", "w_sword": "سيف", "w_bow": "قوس", "w_shotgun": "بندقية", "w_staff": "عصا سحرية", "w_cannon": "مدفع", "w_sniper": "قناصة", "w_rocket": "مدفع صواريخ", "w_laser": "ليزر"}, "en": {"how": "How to play", "diff": "Difficulty", "easy": "Easy", "med": "Normal", "hard": "Hard", "color": "Your color", "back": "Back", "pause": "Paused", "resume": "Resume", "menu": "Menu", "over": "Game over", "killed": "Kills", "survived": "Time", "best": "Best", "again": "Play again", "move": "Move", "moveV": "The stick sits bottom-left and stays put", "shoot": "Shoot", "shootV": "Drag the right side to aim, tap the red button to shoot", "kb": "Keyboard", "kbV": "WASD or arrows", "weap": "Weapons", "weapV": "Crates drop from enemies", "upg": "Upgrades", "upgV": "100 AKM · 300 staff · 600 sniper · 1000 rocket · 1500 laser", "win": "Goal", "winV": "Kill the most and stay alive", "credit": "By", "kills": "kills", "lang": "Language", "w_sword": "Sword", "w_bow": "Bow", "w_shotgun": "Shotgun", "w_staff": "Staff", "w_cannon": "Cannon", "w_sniper": "Sniper", "w_rocket": "Rocket", "w_laser": "Laser"}, "es": {"how": "Cómo jugar", "diff": "Dificultad", "easy": "Fácil", "med": "Normal", "hard": "Difícil", "color": "Tu color", "back": "Atrás", "pause": "Pausa", "resume": "Continuar", "menu": "Menú", "over": "Fin del juego", "killed": "Muertes", "survived": "Tiempo", "best": "Récord", "again": "Jugar otra vez", "move": "Mover", "moveV": "El joystick está abajo a la izquierda y no se mueve", "shoot": "Disparar", "shootV": "Arrastra a la derecha para apuntar y pulsa el botón rojo", "kb": "Teclado", "kbV": "WASD o flechas", "weap": "Armas", "weapV": "Cajas de los enemigos", "upg": "Mejoras", "upgV": "100 AKM · 300 bastón · 600 francotirador · 1000 cohetes · 1500 láser", "win": "Meta", "winV": "Mata más y sigue vivo", "credit": "Por", "kills": "muertes", "lang": "Idioma", "w_sword": "Espada", "w_bow": "Arco", "w_shotgun": "Escopeta", "w_staff": "Bastón", "w_cannon": "Cañón", "w_sniper": "Francotirador", "w_rocket": "Cohetes", "w_laser": "Láser"}, "fr": {"how": "Comment jouer", "diff": "Difficulté", "easy": "Facile", "med": "Normal", "hard": "Difficile", "color": "Ta couleur", "back": "Retour", "pause": "Pause", "resume": "Reprendre", "menu": "Menu", "over": "Partie terminée", "killed": "Éliminés", "survived": "Temps", "best": "Record", "again": "Rejouer", "move": "Bouger", "moveV": "Le joystick reste en bas à gauche", "shoot": "Tirer", "shootV": "Glisse à droite pour viser, appuie sur le bouton rouge", "kb": "Clavier", "kbV": "WASD ou flèches", "weap": "Armes", "weapV": "Caisses des ennemis", "upg": "Améliorations", "upgV": "100 AKM · 300 bâton · 600 sniper · 1000 roquettes · 1500 laser", "win": "But", "winV": "Tue le plus et reste en vie", "credit": "Par", "kills": "éliminés", "lang": "Langue", "w_sword": "Épée", "w_bow": "Arc", "w_shotgun": "Fusil", "w_staff": "Bâton", "w_cannon": "Canon", "w_sniper": "Sniper", "w_rocket": "Roquettes", "w_laser": "Laser"}, "de": {"how": "Spielanleitung", "diff": "Schwierigkeit", "easy": "Leicht", "med": "Normal", "hard": "Schwer", "color": "Deine Farbe", "back": "Zurück", "pause": "Pause", "resume": "Weiter", "menu": "Menü", "over": "Spiel vorbei", "killed": "Kills", "survived": "Zeit", "best": "Rekord", "again": "Nochmal", "move": "Bewegen", "moveV": "Der Stick bleibt unten links", "shoot": "Schießen", "shootV": "Rechts ziehen zum Zielen, roter Knopf zum Schießen", "kb": "Tastatur", "kbV": "WASD oder Pfeile", "weap": "Waffen", "weapV": "Kisten von Feinden", "upg": "Upgrades", "upgV": "100 AKM · 300 Stab · 600 Sniper · 1000 Raketen · 1500 Laser", "win": "Ziel", "winV": "Töte am meisten und bleib am Leben", "credit": "Von", "kills": "Kills", "lang": "Sprache", "w_sword": "Schwert", "w_bow": "Bogen", "w_shotgun": "Schrotflinte", "w_staff": "Stab", "w_cannon": "Kanone", "w_sniper": "Sniper", "w_rocket": "Raketen", "w_laser": "Laser"}, "tr": {"how": "Nasıl oynanır", "diff": "Zorluk", "easy": "Kolay", "med": "Normal", "hard": "Zor", "color": "Rengin", "back": "Geri", "pause": "Duraklat", "resume": "Devam", "menu": "Menü", "over": "Oyun bitti", "killed": "Öldürme", "survived": "Süre", "best": "Rekor", "again": "Tekrar oyna", "move": "Hareket", "moveV": "Çubuk sol altta sabit durur", "shoot": "Ateş", "shootV": "Sağ tarafı sürükleyerek nişan al, kırmızı düğmeye bas", "kb": "Klavye", "kbV": "WASD veya oklar", "weap": "Silahlar", "weapV": "Düşmanlardan kutu düşer", "upg": "Yükseltmeler", "upgV": "100 AKM · 300 asa · 600 keskin nişancı · 1000 roket · 1500 lazer", "win": "Amaç", "winV": "En çok öldür ve hayatta kal", "credit": "Yapan", "kills": "öldürme", "lang": "Dil", "w_sword": "Kılıç", "w_bow": "Yay", "w_shotgun": "Tüfek", "w_staff": "Asa", "w_cannon": "Top", "w_sniper": "Keskin Nişancı", "w_rocket": "Roket", "w_laser": "Lazer"}, "ru": {"how": "Как играть", "diff": "Сложность", "easy": "Легко", "med": "Средне", "hard": "Сложно", "color": "Твой цвет", "back": "Назад", "pause": "Пауза", "resume": "Продолжить", "menu": "Меню", "over": "Игра окончена", "killed": "Убийств", "survived": "Время", "best": "Рекорд", "again": "Играть снова", "move": "Движение", "moveV": "Джойстик внизу слева и не двигается", "shoot": "Стрельба", "shootV": "Тяни справа для прицела, красная кнопка — выстрел", "kb": "Клавиатура", "kbV": "WASD или стрелки", "weap": "Оружие", "weapV": "Ящики выпадают из врагов", "upg": "Улучшения", "upgV": "100 AKM · 300 посох · 600 снайперка · 1000 ракеты · 1500 лазер", "win": "Цель", "winV": "Убей больше и выживи", "credit": "Автор", "kills": "убийств", "lang": "Язык", "w_sword": "Меч", "w_bow": "Лук", "w_shotgun": "Дробовик", "w_staff": "Посох", "w_cannon": "Пушка", "w_sniper": "Снайперка", "w_rocket": "Ракеты", "w_laser": "Лазер"}, "hi": {"how": "कैसे खेलें", "diff": "कठिनाई", "easy": "आसान", "med": "सामान्य", "hard": "कठिन", "color": "तुम्हारा रंग", "back": "वापस", "pause": "रुका हुआ", "resume": "जारी रखें", "menu": "मेन्यू", "over": "खेल खत्म", "killed": "किल", "survived": "समय", "best": "सर्वश्रेष्ठ", "again": "फिर खेलें", "move": "चलना", "moveV": "जॉयस्टिक नीचे बाएँ स्थिर रहता है", "shoot": "गोली", "shootV": "दाईं ओर खींचकर निशाना लगाएँ, लाल बटन से गोली", "kb": "कीबोर्ड", "kbV": "WASD या तीर", "weap": "हथियार", "weapV": "दुश्मनों से बॉक्स गिरते हैं", "upg": "अपग्रेड", "upgV": "100 AKM · 300 छड़ी · 600 स्नाइपर · 1000 रॉकेट · 1500 लेज़र", "win": "लक्ष्य", "winV": "सबसे ज़्यादा मारो और ज़िंदा रहो", "credit": "बनाया", "kills": "किल", "lang": "भाषा", "w_sword": "तलवार", "w_bow": "धनुष", "w_shotgun": "बंदूक", "w_staff": "छड़ी", "w_cannon": "तोप", "w_sniper": "स्नाइपर", "w_rocket": "रॉकेट", "w_laser": "लेज़र"}, "zh": {"how": "玩法", "diff": "难度", "easy": "简单", "med": "普通", "hard": "困难", "color": "你的颜色", "back": "返回", "pause": "暂停", "resume": "继续", "menu": "菜单", "over": "游戏结束", "killed": "击杀", "survived": "时间", "best": "最佳", "again": "再玩一次", "move": "移动", "moveV": "摇杆固定在左下角", "shoot": "射击", "shootV": "右侧拖动瞄准，红色按钮开火", "kb": "键盘", "kbV": "WASD 或方向键", "weap": "武器", "weapV": "敌人掉落箱子", "upg": "升级", "upgV": "100 AKM · 300 法杖 · 600 狙击枪 · 1000 火箭 · 1500 激光", "win": "目标", "winV": "杀得最多并活下来", "credit": "作者", "kills": "击杀", "lang": "语言", "w_sword": "剑", "w_bow": "弓", "w_shotgun": "霰弹枪", "w_staff": "法杖", "w_cannon": "加农炮", "w_sniper": "狙击枪", "w_rocket": "火箭", "w_laser": "激光"}, "pt": {"how": "Como jogar", "diff": "Dificuldade", "easy": "Fácil", "med": "Normal", "hard": "Difícil", "color": "Sua cor", "back": "Voltar", "pause": "Pausado", "resume": "Continuar", "menu": "Menu", "over": "Fim de jogo", "killed": "Abates", "survived": "Tempo", "best": "Recorde", "again": "Jogar de novo", "move": "Mover", "moveV": "O direcional fica fixo no canto inferior esquerdo", "shoot": "Atirar", "shootV": "Arraste à direita para mirar e toque no botão vermelho", "kb": "Teclado", "kbV": "WASD ou setas", "weap": "Armas", "weapV": "Caixas dos inimigos", "upg": "Melhorias", "upgV": "100 AKM · 300 cajado · 600 sniper · 1000 foguetes · 1500 laser", "win": "Objetivo", "winV": "Mate mais e continue vivo", "credit": "Por", "kills": "abates", "lang": "Idioma", "w_sword": "Espada", "w_bow": "Arco", "w_shotgun": "Escopeta", "w_staff": "Cajado", "w_cannon": "Canhão", "w_sniper": "Sniper", "w_rocket": "Foguetes", "w_laser": "Laser"}};
 
 const I18N2={
 "ar":{"lvl":"مستواك","allw":"كل الأسلحة مفتوحة","next":"الجاي","left":"باقي","title":"ملك كرافت","tag":"ابقى حي · اقتل أكتر","play":"العب","set":"الإعدادات"},
@@ -346,7 +361,7 @@ const WEAPONS=[
   {id:'sword',  name:'سيف',       icon:'🗡️', dmg:18, spd:700, fire:0.34, life:0.55, pellets:1, spread:0,    col:'#dbe9f4'},
   {id:'bow',    name:'قوس',       icon:'🏹', dmg:22, spd:640, fire:0.52, life:1.55, pellets:1, spread:0,    col:'#ffe08a'},
   {id:'shotgun',name:'بندقية',    icon:'💥', dmg:9,  spd:560, fire:0.80, life:0.42, pellets:4, spread:0.17, col:'#ffb36b'},
-  {id:'staff',  name:'عصا سحرية', icon:'🔮', dmg:0,  spd:340, fire:0.60, life:2.40, pellets:1, spread:0,    col:'#c084fc', homing:true, freeze:1.7},
+  {id:'staff',  name:'عصا سحرية', icon:'🔮', dmg:0,  spd:0,   fire:0.26, life:0,    pellets:0, spread:0,    col:'#c084fc', beam:true, dps:46, range:700, cone:0.14, freeze:1.2},
   {id:'cannon', name:'مدفع',      icon:'🚀', dmg:26, spd:430, fire:1.00, life:1.50, pellets:1, spread:0,    col:'#ff8a5c', splash:80},
   {id:'akm',    name:'AKM',       icon:'🔥', dmg:11, spd:820, fire:0.13, life:1.15, pellets:1, spread:0.05, col:'#ffd166'},
   {id:'sniper', name:'قناصة',     icon:'🎯', dmg:55, spd:1400,fire:0.85, life:1.40, pellets:1, spread:0,    col:'#9be7ff', pierce:3},
@@ -410,12 +425,21 @@ function save(){try{localStorage.setItem('molkcraft',JSON.stringify({diff:curDif
 
 /* ================= state ================= */
 let state='menu';           // menu | playing | paused | over
-let firing=false,aimAngle=0,aimPtr=null,player,bots,bullets,parts,stick=null,deco=[],stars=[],solids=[],drops=[],bannerT=0,bannerTxt='',bannerSub='';
-let kills=0,elapsed=0,spawnT=0,last=0,raf=0;
+let firing=false,aimAngle=0,aimPtr=null,player,bots,bullets,parts,stick=null,deco=[],river=null,stars=[],solids=[],drops=[],bannerT=0,bannerTxt='',bannerSub='';
+let kills=0,elapsed=0,spawnT=0,last=0,raf=0,jumpT=0,crouch=false;
+const JUMP=0.55;
+function doCrouch(){
+  if(state!=='playing')return;
+  crouch=!crouch;
+  const sb=document.getElementById('shiftBtn');
+  if(sb)sb.classList.toggle('act',crouch);
+}
 const keys={};
 
 /* ================= input ================= */
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' ')e.preventDefault();
+  if(e.key===' '&&state==='playing'&&jumpT<=0)jumpT=JUMP;
+  if(e.key==='Shift'&&state==='playing')doCrouch();
   if(e.key==='Escape'&&state==='playing')pause();
   if(state==='playing'&&e.key>='1'&&e.key<='9'){
     const k=+e.key-1;
@@ -432,8 +456,10 @@ function turnBy(d){
 }
 cv.addEventListener('pointerdown',e=>{
   if(state!=='playing')return;
-  if(e.clientX>innerWidth*0.5){ aimPtr=e.pointerId; aimPtrX=e.clientX; return; }
   const jb=jbase();
+  if(Math.hypot(e.clientX-jb.x,e.clientY-jb.y)>132){
+    aimPtr=e.pointerId; aimPtrX=e.clientX; return;
+  }
   stick={sx:jb.x,sy:jb.y,x:e.clientX,y:e.clientY,id:e.pointerId};
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
 });
@@ -445,6 +471,16 @@ cv.addEventListener('pointerup',e=>{if(aimPtr===e.pointerId)aimPtr=null;if(stick
 cv.addEventListener('mousemove',e=>{ if(state==='playing'&&!('ontouchstart' in window)) turnBy((e.movementX||0)*0.005); });
 cv.addEventListener('pointercancel',()=>{stick=null;aimPtr=null;});
 (function(){
+  const jb=document.getElementById('jumpBtn');
+  if(jb){
+    jb.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='playing')return;
+      if(jumpT<=0)jumpT=JUMP;jb.classList.add('act');setTimeout(()=>jb.classList.remove('act'),130);});
+  }
+  const sb=document.getElementById('shiftBtn');
+  if(sb){
+    sb.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='playing')return;
+      doCrouch();});
+  }
   const fb=document.getElementById('fireBtn');
   if(!fb)return;
   fb.addEventListener('pointerdown',e=>{e.preventDefault();firing=true;fb.classList.add('act');});
@@ -456,14 +492,42 @@ cv.addEventListener('pointercancel',()=>{stick=null;aimPtr=null;});
 function fmt(t){const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0');}
 function boom(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.2832,sp=40+Math.random()*170;
   parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:.55,c:col});}}
+function riverNearest(x,y){
+  if(!river)return {d:1e9,px:x,py:y};
+  const P=river.pts;let best=1e9,bx=x,by=y;
+  for(let i=0;i<P.length-1;i++){
+    const ax=P[i].x,ay=P[i].y,bx2=P[i+1].x,by2=P[i+1].y;
+    const vx=bx2-ax,vy=by2-ay;
+    const L2=vx*vx+vy*vy||1;
+    let t=((x-ax)*vx+(y-ay)*vy)/L2;
+    t=t<0?0:(t>1?1:t);
+    const px=ax+vx*t,py=ay+vy*t;
+    const d=Math.hypot(x-px,y-py);
+    if(d<best){best=d;bx=px;by=py;}
+  }
+  return {d:best,px:bx,py:by};
+}
 function buildDeco(){
   deco=[];
   const cx=WORLD/2, cy=WORLD/2;
+  river={pts:[],half:138};
+  {const N=84;
+   for(let i=0;i<=N;i++){
+     const t=i/N;
+     const y=t*WORLD;
+     const x=WORLD*0.74+Math.sin(t*5.2+1.1)*420+Math.sin(t*2.1)*180;
+     river.pts.push({x:Math.max(160,Math.min(WORLD-160,x)),y});
+   }}
   function spot(){const x=60+Math.random()*(WORLD-120), y=60+Math.random()*(WORLD-120);
-    return Math.hypot(x-cx,y-cy)<320?null:{x,y};}
+    if(Math.hypot(x-cx,y-cy)<320)return null;
+    if(riverNearest(x,y).d<river.half+52)return null;
+    return {x,y};}
   for(let i=0;i<2800;i++){const p=spot();if(p){p.k='grass';p.s=0.7+Math.random()*0.9;deco.push(p);}}
   for(let i=0;i<380;i++){const p=spot();if(p){p.k='tree';p.s=0.72+Math.random()*0.5;p.c=Math.random()<0.5?0:1;deco.push(p);}}
   for(let i=0;i<110;i++){const p=spot();if(p){p.k='rock';p.s=0.65+Math.random()*0.8;deco.push(p);}}
+  for(let i=0;i<260;i++){const p=spot();if(p){p.k='bush';p.s=0.7+Math.random()*0.7;deco.push(p);}}
+  for(let i=0;i<700;i++){const p=spot();if(p){p.k='flower';p.s=0.7+Math.random()*0.6;
+    p.c=['#f7d774','#f79ec4','#c9a6ff','#8fe7ff'][(Math.random()*4)|0];deco.push(p);}}
   solids=[];
   for(const o of deco){
     if(o.k==='tree'){o.colR=21*o.s;solids.push(o);}
@@ -478,7 +542,7 @@ function spawnBot(team,px,py){
   else{
     do{x=m+Math.random()*(WORLD-2*m);y=m+Math.random()*(WORLD-2*m);
        d=Math.hypot(x-player.x,y-player.y);t++;}
-    while((d<430||d>1050)&&t<90);
+    while((d<430||d>1050||riverNearest(x,y).d<river.half+60)&&t<140);
   }
   bots.push({x,y,hp:(team===0?70:45),fire:.8+Math.random(),dir:0,hurt:0,walk:Math.random()*6,team:(team===0?0:1)});
 }
@@ -731,7 +795,9 @@ function startGame(mode){
   for(const u of UNLOCKS){if(totalKills>=u.at){player[u.flag]=true;startWp=u.wi;}}
   bannerT=0;
   buildDeco();
-  bots=[];bullets=[];parts=[];drops=[];kills=0;elapsed=0;spawnT=0;stick=null;
+  bots=[];bullets=[];parts=[];drops=[];kills=0;elapsed=0;spawnT=0;stick=null;jumpT=0;crouch=false;
+  {const sb=document.getElementById('shiftBtn');if(sb)sb.classList.remove('act');}
+  {const sb=document.getElementById('shiftBtn');if(sb)sb.classList.remove('act');}
   gameMode=(mode==='duo')?'duo':(mode==='online'?'online':'survive');
   if(gameMode==='duo'){
     spawnBot(0, player.x-190, player.y+150);
@@ -746,17 +812,17 @@ function startGame(mode){
   }
   state='playing';
   ['menu','how','settings','paused','over'].forEach(k=>$(k).classList.add('hide'));
-  {const fb=$('fireBtn'); if(fb)fb.classList.add('on');}
+  {['fireBtn','jumpBtn','shiftBtn'].forEach(id=>{const e=$(id);if(e)e.classList.add('on');});}
   hud.classList.add('on');
   scEl.textContent='💀 0';tmEl.textContent='0:00';hpBar.style.width='100%';setWeapon(startWp);
   last=performance.now();
   cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
-function pause(){if(state!=='playing')return;state='paused';{const fb=$('fireBtn'); if(fb)fb.classList.remove('on');}$('paused').classList.remove('hide');cancelAnimationFrame(raf);}
-function resume(){if(state!=='paused')return;state='playing';{const fb=$('fireBtn'); if(fb)fb.classList.add('on');}$('paused').classList.add('hide');
+function pause(){if(state!=='playing')return;state='paused';{['fireBtn','jumpBtn','shiftBtn'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on');});}$('paused').classList.remove('hide');cancelAnimationFrame(raf);}
+function resume(){if(state!=='paused')return;state='playing';{['fireBtn','jumpBtn','shiftBtn'].forEach(id=>{const e=$(id);if(e)e.classList.add('on');});}$('paused').classList.add('hide');
   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
 function toMenu(){
-  {const fb=$('fireBtn'); if(fb)fb.classList.remove('on');}
+  {['fireBtn','jumpBtn','shiftBtn'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on');});}
   state='menu';hud.classList.remove('on');cancelAnimationFrame(raf);
   ['how','settings','paused','over'].forEach(k=>$(k).classList.add('hide'));
   $('menu').classList.remove('hide');
@@ -764,7 +830,7 @@ function toMenu(){
   updateMenuLines();
 }
 function winRound(){
-  {const fb=$('fireBtn'); if(fb)fb.classList.remove('on');}
+  {['fireBtn','jumpBtn','shiftBtn'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on');});}
   state='over';hud.classList.remove('on');
   $('oKills').textContent=kills;
   $('oTime').textContent=fmt(elapsed);
@@ -773,10 +839,10 @@ function winRound(){
   if(lg){lg.textContent='كسبت الفريق 🏆';}
   $('over').classList.remove('hide');
 }
-function gameOver(){
-  {const fb=$('fireBtn'); if(fb)fb.classList.remove('on');}
+function gameOver(reason){
+  {['fireBtn','jumpBtn','shiftBtn'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on');});}
   const lg=document.querySelector('#over .logo');
-  if(lg){lg.textContent='خلصت اللعبة';}
+  if(lg){lg.textContent=reason||'خلصت اللعبة';}
   state='over';hud.classList.remove('on');
   if(kills>best){best=kills;}
   save();updateMenuLines();
@@ -811,8 +877,10 @@ function update(dt){
   const ca=Math.cos(camAngle), sa=Math.sin(camAngle);
   const mx=-sa*ix-ca*iy, my=ca*ix-sa*iy;
   const k=Math.min(1,dt*11);
-  player.vx+=(mx*SPEED-player.vx)*k;
-  player.vy+=(my*SPEED-player.vy)*k;
+  const spd0=SPEED*(crouch?0.55:1);
+  player.vx+=(mx*spd0-player.vx)*k;
+  player.vy+=(my*spd0-player.vy)*k;
+  if(jumpT>0)jumpT=Math.max(0,jumpT-dt);
   player.x=player.x+player.vx*dt;
   player.y=player.y+player.vy*dt;
   collide(player,R);
@@ -834,15 +902,27 @@ function update(dt){
           const dx=o.x-player.x, dy=o.y-player.y, dd=Math.hypot(dx,dy);
           if(dd<W.range&&Math.abs(angDiff(Math.atan2(dy,dx),player.dir))<W.cone){
             damageBot(o,W.dps*W.fire);
+            if(W.freeze&&!o.net)o.freeze=Math.max(o.freeze||0,W.freeze);
           }
         }
       }
       for(let k=0;k<W.pellets;k++){
         const a=player.dir+(Math.random()-0.5)*W.spread*2;
         bullets.push({x:player.x,y:player.y,
-          vx:Math.cos(a)*W.spd,vy:Math.sin(a)*W.spd,own:'p',l:W.life,
+          vx:Math.cos(a)*W.spd,vy:Math.sin(a)*W.spd,own:'p',wid:W.id,l:W.life,
           dmg:W.dmg,col:W.col,homing:!!W.homing,splash:W.splash||0,freeze:W.freeze||0,pierce:W.pierce||0});
       }
+    }
+  }
+
+  if(river&&state==='playing'){
+    const rn=riverNearest(player.x,player.y);
+    if(rn.d<river.half-12){
+      boom(player.x,player.y,'#4fc3f7',44);
+      player.hp=0;
+      hpBar.style.width='0%';
+      if(gameMode==='online'){netRespawn();}
+      else{gameOver('غرقت في النهر!');return;}
     }
   }
 
@@ -861,6 +941,11 @@ function update(dt){
     if(d>150){o.x+=Math.cos(ang)*cfg.bspd*dt;o.y+=Math.sin(ang)*cfg.bspd*dt;}
     else if(d<110){o.x-=Math.cos(ang)*cfg.bspd*.6*dt;o.y-=Math.sin(ang)*cfg.bspd*.6*dt;}
     collide(o,R);
+    if(river){const rn=riverNearest(o.x,o.y);
+      if(rn.d<river.half+12){
+        const ux=(o.x-rn.px)/(rn.d||1), uy=(o.y-rn.py)/(rn.d||1);
+        o.x=rn.px+ux*(river.half+12);o.y=rn.py+uy*(river.half+12);
+      }}
     o.x=Math.max(R,Math.min(WORLD-R,o.x));o.y=Math.max(R,Math.min(WORLD-R,o.y));
     o.walk+=Math.hypot(o.x-ox,o.y-oy)*0.06;
     o.fire-=dt;
@@ -945,7 +1030,7 @@ function update(dt){
         }
       }
       if(aHit){bullets.splice(i,1);continue;}
-      if(segDist(player.x,player.y,px0,py0,p.x,p.y)<R+BR){
+      if(jumpT<=0&&!crouch&&segDist(player.x,player.y,px0,py0,p.x,p.y)<R+BR){
         player.hp-=cfg.dmg;bullets.splice(i,1);boom(p.x,p.y,'#ff6b6b',8);
         hpBar.style.width=Math.max(0,player.hp)+'%';
         hpBar.style.background=player.hp>50?'linear-gradient(90deg,#2fbf71,#7fe3a1)'
@@ -1223,6 +1308,22 @@ function drawDeco(o,pr){
     GCTX.beginPath();GCTX.arc(pr.sx+fr*0.62,pr.sy-h*0.50,fr*0.70,0,6.2832);GCTX.fill();
     GCTX.fillStyle='rgba(160,255,190,.15)';
     GCTX.beginPath();GCTX.arc(pr.sx-fr*0.28,pr.sy-h*0.94,fr*0.48,0,6.2832);GCTX.fill();
+  }else if(o.k==='bush'){
+    const r=17*s;
+    GCTX.fillStyle='rgba(0,0,0,.26)';
+    GCTX.beginPath();GCTX.ellipse(pr.sx,pr.sy,r*1.15,r*0.34,0,0,6.2832);GCTX.fill();
+    GCTX.fillStyle='#2f6b3f';
+    GCTX.beginPath();GCTX.arc(pr.sx-r*0.42,pr.sy-r*0.30,r*0.72,0,6.2832);GCTX.fill();
+    GCTX.beginPath();GCTX.arc(pr.sx+r*0.40,pr.sy-r*0.26,r*0.66,0,6.2832);GCTX.fill();
+    GCTX.beginPath();GCTX.arc(pr.sx,pr.sy-r*0.72,r*0.86,0,6.2832);GCTX.fill();
+    GCTX.fillStyle='#3f8a52';
+    GCTX.beginPath();GCTX.arc(pr.sx-r*0.16,pr.sy-r*0.88,r*0.52,0,6.2832);GCTX.fill();
+  }else if(o.k==='flower'){
+    const h=9*s;
+    GCTX.strokeStyle='rgba(126,224,158,.55)';GCTX.lineWidth=Math.max(1,1.1*s);
+    GCTX.beginPath();GCTX.moveTo(pr.sx,pr.sy);GCTX.lineTo(pr.sx,pr.sy-h);GCTX.stroke();
+    GCTX.fillStyle=o.c||'#f7d774';
+    GCTX.beginPath();GCTX.arc(pr.sx,pr.sy-h,Math.max(1.2,2.2*s),0,6.2832);GCTX.fill();
   }else if(o.k==='rock'){
     const r=26*s;
     GCTX.fillStyle='rgba(0,0,0,.30)';
@@ -1290,6 +1391,40 @@ function draw(){
   seg(WORLD,WORLD,0,WORLD,'rgba(127,227,161,.45)',2);
   seg(0,WORLD,0,0,'rgba(127,227,161,.45)',2);
 
+  // the river
+  if(river){
+    const P=river.pts;
+    function strip(wmul,fill){
+      GCTX.fillStyle=fill;GCTX.strokeStyle=fill;GCTX.lineWidth=1;
+      for(let i=0;i<P.length-1;i++){
+        const a=P[i],b=P[i+1];
+        const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;
+        const nx=-dy/L*river.half*wmul, ny=dx/L*river.half*wmul;
+        const q=[project(a.x+nx,a.y+ny),project(b.x+nx,b.y+ny),project(b.x-nx,b.y-ny),project(a.x-nx,a.y-ny)];
+        if(!(q[0].ok&&q[1].ok&&q[2].ok&&q[3].ok))continue;
+        GCTX.beginPath();
+        GCTX.moveTo(q[0].sx,q[0].sy);
+        for(let k=1;k<4;k++)GCTX.lineTo(q[k].sx,q[k].sy);
+        GCTX.closePath();GCTX.fill();GCTX.stroke();
+      }
+    }
+    GCTX.save();
+    strip(1,'rgba(18,74,116,.95)');
+    strip(0.62,'rgba(46,150,204,.92)');
+    // sparkles
+    GCTX.strokeStyle='rgba(190,245,255,.30)';
+    for(let i=0;i<P.length;i+=3){
+      const a=P[i],b=P[i+1]||P[i];
+      const pr=project(a.x,a.y);
+      if(!pr.ok)continue;
+      const rx=river.half*0.55*pr.s;
+      if(rx<3||rx>W*2)continue;
+      GCTX.lineWidth=Math.max(1,rx*0.03);
+      GCTX.beginPath();GCTX.ellipse(pr.sx,pr.sy,rx,rx*0.16,0,0,3.1416);GCTX.stroke();
+    }
+    GCTX.restore();
+  }
+
   // collect drawables and sort far -> near
   const items=[], dl=[];
   const cc=camPos();
@@ -1327,9 +1462,58 @@ function draw(){
       GCTX.fillRect(it.pr.sx-sz/2,it.pr.sy-sz/2,sz,sz);GCTX.globalAlpha=1;
     }else if(it.t===1){
       const p=it.r,r=Math.max(2,BR*it.pr.s);
-      GCTX.fillStyle=p.own==='p'?(p.col||'#9ff7c0'):'#ff8a8a';
-      GCTX.beginPath();GCTX.arc(it.pr.sx,it.pr.sy,r,0,6.2832);GCTX.fill();
-      GCTX.globalAlpha=.35;GCTX.beginPath();GCTX.arc(it.pr.sx,it.pr.sy,r*2,0,6.2832);GCTX.fill();GCTX.globalAlpha=1;
+      const col=p.own==='p'?(p.col||'#9ff7c0'):'#ff8a8a';
+      const wid=p.wid||'';
+      const SHAPEK={bow:30,sniper:52,rocket:34,cannon:34,akm:22,shotgun:15};
+      if(p.own==='p'&&SHAPEK[wid]){
+        const sp=Math.hypot(p.vx,p.vy)||1;
+        const k=SHAPEK[wid];
+        const bulletLike=(wid==='akm'||wid==='shotgun');
+        const tp=project(p.x-p.vx/sp*k*0.62,p.y-p.vy/sp*k*0.62);
+        const hp=project(p.x+p.vx/sp*k*0.38,p.y+p.vy/sp*k*0.38);
+        if(tp.ok&&hp.ok){
+          const ang=Math.atan2(hp.sy-tp.sy,hp.sx-tp.sx);
+          GCTX.save();GCTX.lineCap='round';
+          if(bulletLike){
+            const lg=GCTX.createLinearGradient(tp.sx,tp.sy,hp.sx,hp.sy);
+            lg.addColorStop(0,'rgba(255,240,180,0)');
+            lg.addColorStop(.55,'rgba(255,225,140,.55)');
+            lg.addColorStop(1,'#fff6cf');
+            GCTX.strokeStyle=lg;GCTX.lineWidth=Math.max(1.6,r*0.85);
+            GCTX.beginPath();GCTX.moveTo(tp.sx,tp.sy);GCTX.lineTo(hp.sx,hp.sy);GCTX.stroke();
+            GCTX.globalAlpha=.45;GCTX.fillStyle=col;
+            GCTX.beginPath();GCTX.arc(hp.sx,hp.sy,r*1.5,0,6.2832);GCTX.fill();GCTX.globalAlpha=1;
+          }else{
+            GCTX.strokeStyle=col;GCTX.lineWidth=Math.max(1.4,r*(wid==='sniper'?0.42:0.62));
+            GCTX.beginPath();GCTX.moveTo(tp.sx,tp.sy);GCTX.lineTo(hp.sx,hp.sy);GCTX.stroke();
+          }
+          if(wid==='bow'){
+            GCTX.globalAlpha=.85;GCTX.lineWidth=Math.max(1,r*0.45);
+            GCTX.beginPath();
+            GCTX.moveTo(tp.sx,tp.sy);GCTX.lineTo(tp.sx-Math.cos(ang-0.5)*r*1.7,tp.sy-Math.sin(ang-0.5)*r*1.7);
+            GCTX.moveTo(tp.sx,tp.sy);GCTX.lineTo(tp.sx-Math.cos(ang+0.5)*r*1.7,tp.sy-Math.sin(ang+0.5)*r*1.7);
+            GCTX.stroke();GCTX.globalAlpha=1;
+          }
+          if(wid==='rocket'||wid==='cannon'){
+            GCTX.globalAlpha=.55;GCTX.fillStyle='#ffb15c';
+            GCTX.beginPath();GCTX.arc(tp.sx,tp.sy,r*1.9,0,6.2832);GCTX.fill();GCTX.globalAlpha=1;
+          }
+          GCTX.fillStyle=bulletLike?'#fff8dc':col;
+          const hs=bulletLike?1.25:1.9;
+          GCTX.beginPath();
+          GCTX.moveTo(hp.sx+Math.cos(ang)*r*0.9,hp.sy+Math.sin(ang)*r*0.9);
+          GCTX.lineTo(hp.sx-Math.cos(ang-0.55)*r*hs,hp.sy-Math.sin(ang-0.55)*r*hs);
+          GCTX.lineTo(hp.sx-Math.cos(ang+0.55)*r*hs,hp.sy-Math.sin(ang+0.55)*r*hs);
+          GCTX.closePath();GCTX.fill();
+          GCTX.restore();
+        }else{
+          GCTX.fillStyle=col;GCTX.beginPath();GCTX.arc(it.pr.sx,it.pr.sy,r,0,6.2832);GCTX.fill();
+        }
+      }else{
+        GCTX.fillStyle=col;
+        GCTX.beginPath();GCTX.arc(it.pr.sx,it.pr.sy,r,0,6.2832);GCTX.fill();
+        GCTX.globalAlpha=.35;GCTX.beginPath();GCTX.arc(it.pr.sx,it.pr.sy,r*2,0,6.2832);GCTX.fill();GCTX.globalAlpha=1;
+      }
     }else if(it.t===2){
       const o=it.r;
       const r=Math.max(4,R*it.pr.s);
@@ -1358,10 +1542,20 @@ function draw(){
       drawWeaponIcon(bx,by,sz*0.78,WEAPONS[dd.wp].id,WEAPONS[dd.wp].col);
     }else{
       const PW=WEAPONS[player.wp||0];
-      if(viewMode!=='fp')
-      drawChar(it.pr,color,true,
-        project(player.x+Math.cos(player.dir)*70,player.y+Math.sin(player.dir)*70),
-        player.walk,PW.id);
+      if(viewMode!=='fp'){
+        const jh=jumpT>0?Math.sin(Math.PI*(1-jumpT/JUMP))*46:0;
+        GCTX.save();
+        if(jh)GCTX.translate(0,-jh);
+        if(crouch){
+          GCTX.translate(it.pr.sx,it.pr.sy);
+          GCTX.scale(1,0.64);
+          GCTX.translate(-it.pr.sx,-it.pr.sy);
+        }
+        drawChar(it.pr,color,true,
+          project(player.x+Math.cos(player.dir)*70,player.y+Math.sin(player.dir)*70),
+          player.walk,PW.id);
+        GCTX.restore();
+      }
       if(PW.beam){
         const ep=project(player.x+Math.cos(player.dir)*PW.range,player.y+Math.sin(player.dir)*PW.range);
         if(ep.ok){
@@ -1369,9 +1563,10 @@ function draw(){
           const sx0=it.pr.sx, sy0=it.pr.sy-rr0*1.6;
           const pulse=0.70+0.30*Math.sin(elapsed*26);
           GCTX.save();
-          GCTX.strokeStyle='rgba(102,240,255,'+pulse.toFixed(2)+')';
+          GCTX.globalAlpha=pulse;
+          GCTX.strokeStyle=PW.col;
           GCTX.lineWidth=Math.max(2,7*it.pr.s);
-          GCTX.shadowColor='#66f0ff';GCTX.shadowBlur=22;
+          GCTX.shadowColor=PW.col;GCTX.shadowBlur=22;
           GCTX.beginPath();GCTX.moveTo(sx0,sy0);GCTX.lineTo(ep.sx,ep.sy);GCTX.stroke();
           GCTX.shadowBlur=0;
           GCTX.strokeStyle='rgba(255,255,255,.92)';
