@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-hat.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-hat.png">
 <link rel="apple-touch-icon" href="icon-192-hat.png">
+<link rel="manifest" href="manifest.json">
 <meta name="author" content="A_Craft">
 <meta name="creator" content="A_Craft">
 <meta name="copyright" content="© 2026 A_Craft">
@@ -2030,6 +2031,9 @@ MENU_READY=true;
 updateMenuLines();
 applyLang();
 menuAnimStart();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
 </body>
 </html>
