@@ -7,6 +7,13 @@
 <meta name="author" content="A_Craft">
 <meta name="creator" content="A_Craft">
 <meta name="copyright" content="© 2026 A_Craft">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050a0e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <!--
   ====================================================
    ملك كرافت / MOLK CRAFT
@@ -36,6 +43,7 @@
   #hpbar{height:100%;width:100%;border-radius:999px;
          background:linear-gradient(90deg,#2fbf71,#7fe3a1);transition:width .12s linear}
   #pauseBtn{pointer-events:auto;cursor:pointer}
+  #setBtn2{pointer-events:auto;cursor:pointer}
 
   /* ---------- overlays ---------- */
   .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
@@ -110,15 +118,16 @@
   #sign{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
         z-index:5;pointer-events:none;font-size:11.5px;font-weight:800;letter-spacing:.6px;
         color:#dff7ea;opacity:.34;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  #fireBtn{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);
+    width:96px;height:96px;border-radius:50%;display:none;align-items:center;justify-content:center;
+    font-family:inherit;font-weight:900;font-size:16px;color:#fff2ee;
+    background:radial-gradient(circle at 34% 28%,#ff7a5e,#c62d1d 72%);
+    border:2px solid rgba(255,255,255,.34);box-shadow:0 10px 26px rgba(214,50,30,.4);
+    z-index:9;user-select:none;-webkit-user-select:none;touch-action:none;letter-spacing:.5px}
+  #fireBtn.on{display:flex}
+  #fireBtn.act{transform:scale(.93);filter:brightness(1.15)}
 </style>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#050a0e">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -129,8 +138,11 @@
   <div class="pill" id="wpn">🗡️ سيف</div>
   <div id="hpwrap"><div id="hpbar"></div></div>
   <div class="pill" id="tm">0:00</div>
+  <div class="pill" id="setBtn2">⚙</div>
   <div class="pill" id="pauseBtn">⏸</div>
 </div>
+
+<div id="fireBtn">اضرب</div>
 
 <!-- ===== MAIN MENU ===== -->
 <div class="screen" id="menu">
@@ -217,6 +229,29 @@
   </div>
 </div>
 
+<!-- ===== IN-GAME SETTINGS ===== -->
+<div class="screen hide" id="gset">
+  <div class="logo" style="font-size:26px" data-t="set">الإعدادات</div>
+  <div class="card">
+    <h2 data-t="view">المنظور</h2>
+    <div class="seg" id="viewSeg">
+      <button data-v="fp" data-t="fp">شخص أول</button>
+      <button data-v="tp" class="on" data-t="tp">شخص تالت</button>
+    </div>
+    <h2 data-t="diff">الصعوبة</h2>
+    <div class="seg" id="diffSeg2">
+      <button data-d="easy" data-t="easy">سهل</button>
+      <button data-d="normal" class="on" data-t="med">متوسط</button>
+      <button data-d="hard" data-t="hard">صعب</button>
+    </div>
+    <h2 data-t="lang">اللغة</h2>
+    <div class="langs" id="langSeg2"></div>
+    <h2 data-t="color">لونك</h2>
+    <div class="sw" id="colorSw2"></div>
+  </div>
+  <button class="btn ghost" id="gsetBack" data-t="back">رجوع</button>
+</div>
+
 <!-- ===== GAME OVER ===== -->
 <div class="screen hide" id="over">
   <div class="logo" style="font-size:28px" data-t="over">خلصت اللعبة</div>
@@ -246,6 +281,18 @@ const I18N2={
 "zh":{"lvl":"等级","allw":"全部武器已解锁","next":"下一个","left":"还差","title":"王者工艺","tag":"活下去 · 杀得更多","play":"开始","set":"设置"},
 "pt":{"lvl":"Nível","allw":"Todas as armas liberadas","next":"Próxima","left":"faltam","title":"REI CRAFT","tag":"SOBREVIVA · MATE MAIS","play":"Jogar","set":"Ajustes"}};
 Object.keys(I18N2).forEach(k=>{if(I18N[k])Object.assign(I18N[k],I18N2[k]);});
+const I18N3={
+"ar":{"view":"المنظور","fp":"شخص أول","tp":"شخص تالت"},
+"en":{"view":"View","fp":"First person","tp":"Third person"},
+"es":{"view":"Vista","fp":"Primera persona","tp":"Tercera persona"},
+"fr":{"view":"Vue","fp":"Première personne","tp":"Troisième personne"},
+"de":{"view":"Ansicht","fp":"Erste Person","tp":"Dritte Person"},
+"tr":{"view":"Görünüm","fp":"Birinci şahıs","tp":"Üçüncü şahıs"},
+"ru":{"view":"Вид","fp":"От первого лица","tp":"От третьего лица"},
+"hi":{"view":"दृश्य","fp":"पहला व्यक्ति","tp":"तीसरा व्यक्ति"},
+"zh":{"view":"视角","fp":"第一人称","tp":"第三人称"},
+"pt":{"view":"Visão","fp":"Primeira pessoa","tp":"Terceira pessoa"}};
+Object.keys(I18N3).forEach(k=>{if(I18N[k])Object.assign(I18N[k],I18N3[k]);});
 const DUO_T={ar:'٢ ضد ٢',en:'2 vs 2',es:'2 vs 2',fr:'2 vs 2',de:'2 vs 2',tr:'2 vs 2',ru:'2 vs 2',hi:'2 vs 2',zh:'2 vs 2',pt:'2 vs 2'};
 const ON_T={ar:'أونلاين',en:'Online',es:'En línea',fr:'En ligne',de:'Online',tr:'Çevrimiçi',ru:'Онлайн',hi:'ऑनलाइन',zh:'在线',pt:'Online'};
 Object.keys(I18N).forEach(k=>{if(DUO_T[k])I18N[k].duo=DUO_T[k];if(ON_T[k])I18N[k].online=ON_T[k];});
@@ -269,6 +316,9 @@ const R=14,BR=4,BS=520,FIRE=0.34,SPEED=252;
 /* --- world & camera --- */
 const WORLD=4200;
 const CAM={back:230,h:150,f:360};
+const CAMP={tp:{back:230,h:150},fp:{back:112,h:104}};
+let viewMode='tp';
+function applyView(){const c=CAMP[viewMode]||CAMP.tp;CAM.back=c.back;CAM.h=c.h;}
 let horizon=0, camAngle=Math.PI/2;
 function camPos(){
   const ca=Math.cos(camAngle), sa=Math.sin(camAngle);
@@ -288,9 +338,9 @@ function angDiff(a,b){let d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Ma
 
 const COLORS=['#4fd1c5','#f6c453','#c084fc'];
 const DIFF={
-  easy:  {dmg:4, bspd:80,  rate:1.9, max:3, spawn:3.0},
-  normal:{dmg:5, bspd:95,  rate:1.5, max:4, spawn:2.6},
-  hard:  {dmg:8, bspd:120, rate:1.05,max:5, spawn:1.9}
+  easy:  {dmg:0, bspd:80,  rate:1.9, max:3, spawn:3.0},
+  normal:{dmg:3, bspd:95,  rate:1.5, max:4, spawn:2.6},
+  hard:  {dmg:12,bspd:120, rate:1.05,max:5, spawn:1.9}
 };
 const WEAPONS=[
   {id:'sword',  name:'سيف',       icon:'🗡️', dmg:18, spd:700, fire:0.34, life:0.55, pellets:1, spread:0,    col:'#dbe9f4'},
@@ -322,8 +372,9 @@ try{
   if(typeof st.best==='number')best=st.best;
   if(typeof st.totalKills==='number')totalKills=st.totalKills;
   if(st.lang&&I18N[st.lang])lang=st.lang;
+  if(st.view==='fp'||st.view==='tp')viewMode=st.view;
 }catch(_){}
-cfg=DIFF[curDiff];color=COLORS[curColor];
+cfg=DIFF[curDiff];color=COLORS[curColor];applyView();
 function applyLang(){
   document.documentElement.lang=lang;
   document.documentElement.dir=(lang==='ar')?'rtl':'ltr';
@@ -331,8 +382,10 @@ function applyLang(){
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t);});
   const cl=$('creditLine');
   if(cl)cl.innerHTML=t('credit')+': <b>A_Craft</b> · © 2026 · AC-2026-1219-MOLK';
-  const ls=$('langSeg');
-  if(ls)[...ls.children].forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  ['langSeg','langSeg2'].forEach(id=>{
+    const ls=$(id);
+    if(ls)[...ls.children].forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  });
   updateMenuLines();
   if(player&&wpnEl){const W=WEAPONS[player.wp||0];wpnEl.textContent=W.icon+' '+wname(W);}
 }
@@ -353,11 +406,11 @@ function updateMenuLines(){
   }
   if(bl)bl.textContent=best>0?(t('best')+': '+best+' '+t('kills')):'';
 }
-function save(){try{localStorage.setItem('molkcraft',JSON.stringify({diff:curDiff,color:curColor,best:best,lang:lang,totalKills:totalKills}))}catch(_){}}
+function save(){try{localStorage.setItem('molkcraft',JSON.stringify({diff:curDiff,color:curColor,best:best,lang:lang,totalKills:totalKills,view:viewMode}))}catch(_){}}
 
 /* ================= state ================= */
 let state='menu';           // menu | playing | paused | over
-let player,bots,bullets,parts,stick=null,deco=[],stars=[],solids=[],drops=[],bannerT=0,bannerTxt='',bannerSub='';
+let firing=false,aimAngle=0,aimPtr=null,player,bots,bullets,parts,stick=null,deco=[],stars=[],solids=[],drops=[],bannerT=0,bannerTxt='',bannerSub='';
 let kills=0,elapsed=0,spawnT=0,last=0,raf=0;
 const keys={};
 
@@ -369,14 +422,35 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' ')e.prev
     if(canUse(k))setWeapon(k);
   }});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;});
+let aimPtrX=0;
+function turnBy(d){
+  camAngle+=d;
+  if(camAngle>Math.PI*2)camAngle-=Math.PI*2;
+  if(camAngle<0)camAngle+=Math.PI*2;
+  aimAngle=camAngle;
+  if(player)player.dir=camAngle;
+}
 cv.addEventListener('pointerdown',e=>{
   if(state!=='playing')return;
-  stick={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};
+  if(e.clientX>innerWidth*0.5){ aimPtr=e.pointerId; aimPtrX=e.clientX; return; }
+  const jb=jbase();
+  stick={sx:jb.x,sy:jb.y,x:e.clientX,y:e.clientY,id:e.pointerId};
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
 });
-cv.addEventListener('pointermove',e=>{if(stick&&e.pointerId===stick.id){stick.x=e.clientX;stick.y=e.clientY;}});
-cv.addEventListener('pointerup',e=>{if(stick&&e.pointerId===stick.id)stick=null;});
-cv.addEventListener('pointercancel',()=>stick=null);
+cv.addEventListener('pointermove',e=>{
+  if(aimPtr===e.pointerId){ turnBy((e.clientX-aimPtrX)*0.0065); aimPtrX=e.clientX; return; }
+  if(stick&&e.pointerId===stick.id){stick.x=e.clientX;stick.y=e.clientY;}
+});
+cv.addEventListener('pointerup',e=>{if(aimPtr===e.pointerId)aimPtr=null;if(stick&&e.pointerId===stick.id)stick=null;});
+cv.addEventListener('mousemove',e=>{ if(state==='playing'&&!('ontouchstart' in window)) turnBy((e.movementX||0)*0.005); });
+cv.addEventListener('pointercancel',()=>{stick=null;aimPtr=null;});
+(function(){
+  const fb=document.getElementById('fireBtn');
+  if(!fb)return;
+  fb.addEventListener('pointerdown',e=>{e.preventDefault();firing=true;fb.classList.add('act');});
+  ['pointerup','pointercancel','pointerleave','pointerout'].forEach(ev=>fb.addEventListener(ev,()=>{firing=false;fb.classList.remove('act');}));
+  fb.addEventListener('contextmenu',e=>e.preventDefault());
+})();
 
 /* ================= helpers ================= */
 function fmt(t){const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0');}
@@ -566,9 +640,19 @@ function foeOf(o){
 
 /* ================= online ================= */
 let NET=null,myId='',netRoom='',netPeers={},netT=0,myTeam=0,netDead=0;
+let aiSpawnAt=0;
 function netJoinRound(){
   bots=bots.filter(o=>!o.net);
-  netT=0;
+  netT=0;aiSpawnAt=0;
+  for(let i=0;i<2;i++){ spawnBot(1); bots[bots.length-1].ai=true; }
+}
+function netEnsureBots(){
+  let n=0;
+  for(let i=0;i<bots.length;i++) if(bots[i].ai) n++;
+  if(n>=2){aiSpawnAt=0;return;}
+  const now=performance.now();
+  if(!aiSpawnAt) aiSpawnAt=now+6000;
+  if(now>aiSpawnAt){ aiSpawnAt=0; spawnBot(1); bots[bots.length-1].ai=true; }
 }
 function netConnect(room,cb){
   if(typeof mqtt==='undefined'){ if(cb)cb('مكتبة الأونلاين مش محمّلة، اتأكد إنك متصل بالنت'); return; }
@@ -617,6 +701,7 @@ function netRespawn(){
   hpBar.style.width='100%';
 }
 function netSync(){
+  netEnsureBots();
   var now=performance.now();
   var gone=[];
   for(var id in netPeers){ if(now-netPeers[id].last>8000) gone.push(id); }
@@ -640,7 +725,8 @@ function netSync(){
 
 /* ================= game flow ================= */
 function startGame(mode){
-  player={x:WORLD/2,y:WORLD/2,hp:100,fire:0,dir:0,vx:0,vy:0,walk:0,wp:0,akm:false,staff:false,sniper:false,rocket:false,laser:false};
+  player={x:WORLD/2,y:WORLD/2,hp:100,fire:0,dir:camAngle,vx:0,vy:0,walk:0,wp:0,akm:false,staff:false,sniper:false,rocket:false,laser:false};
+  aimAngle=camAngle;
   let startWp=0;
   for(const u of UNLOCKS){if(totalKills>=u.at){player[u.flag]=true;startWp=u.wi;}}
   bannerT=0;
@@ -652,21 +738,25 @@ function startGame(mode){
     spawnBot(1, player.x+430, player.y-300);
     spawnBot(1, player.x-400, player.y-330);
   }else if(gameMode==='online'){
+    player.x=WORLD/2+(Math.random()-0.5)*520;
+    player.y=WORLD/2+(Math.random()-0.5)*520;
     netJoinRound();
   }else{
     for(let i=0;i<3;i++)spawnBot();
   }
   state='playing';
   ['menu','how','settings','paused','over'].forEach(k=>$(k).classList.add('hide'));
+  {const fb=$('fireBtn'); if(fb)fb.classList.add('on');}
   hud.classList.add('on');
   scEl.textContent='💀 0';tmEl.textContent='0:00';hpBar.style.width='100%';setWeapon(startWp);
   last=performance.now();
   cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
-function pause(){if(state!=='playing')return;state='paused';$('paused').classList.remove('hide');cancelAnimationFrame(raf);}
-function resume(){if(state!=='paused')return;state='playing';$('paused').classList.add('hide');
+function pause(){if(state!=='playing')return;state='paused';{const fb=$('fireBtn'); if(fb)fb.classList.remove('on');}$('paused').classList.remove('hide');cancelAnimationFrame(raf);}
+function resume(){if(state!=='paused')return;state='playing';{const fb=$('fireBtn'); if(fb)fb.classList.add('on');}$('paused').classList.add('hide');
   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
 function toMenu(){
+  {const fb=$('fireBtn'); if(fb)fb.classList.remove('on');}
   state='menu';hud.classList.remove('on');cancelAnimationFrame(raf);
   ['how','settings','paused','over'].forEach(k=>$(k).classList.add('hide'));
   $('menu').classList.remove('hide');
@@ -674,6 +764,7 @@ function toMenu(){
   updateMenuLines();
 }
 function winRound(){
+  {const fb=$('fireBtn'); if(fb)fb.classList.remove('on');}
   state='over';hud.classList.remove('on');
   $('oKills').textContent=kills;
   $('oTime').textContent=fmt(elapsed);
@@ -683,6 +774,7 @@ function winRound(){
   $('over').classList.remove('hide');
 }
 function gameOver(){
+  {const fb=$('fireBtn'); if(fb)fb.classList.remove('on');}
   const lg=document.querySelector('#over .logo');
   if(lg){lg.textContent='خلصت اللعبة';}
   state='over';hud.classList.remove('on');
@@ -695,6 +787,7 @@ function gameOver(){
 }
 
 /* ================= update ================= */
+function jbase(){return {x:Math.max(100,W*0.19), y:H-118};}
 function stickInput(){
   if(!stick)return{x:0,y:0};
   const dx=stick.x-stick.sx,dy=stick.y-stick.sy,d=Math.hypot(dx,dy);
@@ -728,12 +821,9 @@ function update(dt){
   const spd=Math.hypot(player.vx,player.vy);
   player.walk+=spd*dt*0.055;
 
-  const tgt=nearest();
-  if(tgt){
-    const want=Math.atan2(tgt.y-player.y,tgt.x-player.x);
-    camAngle+=angDiff(want,camAngle)*Math.min(1,dt*2.2);}
-  if(tgt){
-    player.dir=Math.atan2(tgt.y-player.y,tgt.x-player.x);
+  const moving=(m>0.18);
+  player.dir=aimAngle;
+  if(firing||keys[' ']){
     player.fire-=dt;
     if(player.fire<=0){
       const W=WEAPONS[player.wp]||WEAPONS[0];
@@ -749,7 +839,7 @@ function update(dt){
       }
       for(let k=0;k<W.pellets;k++){
         const a=player.dir+(Math.random()-0.5)*W.spread*2;
-        bullets.push({x:player.x+Math.cos(a)*(R+4),y:player.y+Math.sin(a)*(R+4),
+        bullets.push({x:player.x,y:player.y,
           vx:Math.cos(a)*W.spd,vy:Math.sin(a)*W.spd,own:'p',l:W.life,
           dmg:W.dmg,col:W.col,homing:!!W.homing,splash:W.splash||0,freeze:W.freeze||0,pierce:W.pierce||0});
       }
@@ -911,11 +1001,6 @@ function drawChar(pr,col,isPlayer,aimPt,walk,wkind){
   const baseY=pr.sy;
   GCTX.fillStyle='rgba(0,0,0,.38)';
   GCTX.beginPath();GCTX.ellipse(pr.sx,baseY,r*1.05,r*0.34,0,0,6.2832);GCTX.fill();
-  if(aimPt&&aimPt.ok){
-    GCTX.strokeStyle=isPlayer?'rgba(127,227,161,.42)':'rgba(255,138,92,.34)';
-    GCTX.lineWidth=Math.max(1.5,r*0.13);
-    GCTX.beginPath();GCTX.moveTo(pr.sx,baseY);GCTX.lineTo(aimPt.sx,aimPt.sy);GCTX.stroke();
-  }
   GCTX.fillStyle='#22303c';
   roundRect(pr.sx-r*0.50+sw*0.55, baseY-r*1.05, r*0.40, r*1.0, r*0.18);GCTX.fill();
   roundRect(pr.sx+r*0.10-sw*0.55, baseY-r*1.05, r*0.40, r*1.0, r*0.18);GCTX.fill();
@@ -1273,6 +1358,7 @@ function draw(){
       drawWeaponIcon(bx,by,sz*0.78,WEAPONS[dd.wp].id,WEAPONS[dd.wp].col);
     }else{
       const PW=WEAPONS[player.wp||0];
+      if(viewMode!=='fp')
       drawChar(it.pr,color,true,
         project(player.x+Math.cos(player.dir)*70,player.y+Math.sin(player.dir)*70),
         player.walk,PW.id);
@@ -1319,13 +1405,39 @@ function draw(){
     GCTX.restore();
   }
 
-  // joystick
-  if(stick){
-    GCTX.strokeStyle='rgba(255,255,255,.18)';GCTX.lineWidth=2;
-    GCTX.beginPath();GCTX.arc(stick.sx,stick.sy,55,0,6.2832);GCTX.stroke();
-    const d=Math.hypot(stick.x-stick.sx,stick.y-stick.sy),k=Math.min(d,55)/(d||1);
-    GCTX.fillStyle='rgba(255,255,255,.28)';
-    GCTX.beginPath();GCTX.arc(stick.sx+(stick.x-stick.sx)*k,stick.sy+(stick.y-stick.sy)*k,22,0,6.2832);GCTX.fill();
+  // crosshair
+  if(state==='playing'){
+    const cx=W/2, cy=H*0.45, k=Math.min(W,H);
+    GCTX.save();
+    GCTX.strokeStyle='rgba(255,255,255,.85)';GCTX.lineWidth=2;
+    GCTX.beginPath();GCTX.arc(cx,cy,k*0.012,0,6.2832);GCTX.stroke();
+    GCTX.strokeStyle='rgba(127,227,161,.9)';GCTX.lineWidth=2;
+    const g1=k*0.022,g2=k*0.042;
+    GCTX.beginPath();
+    GCTX.moveTo(cx-g2,cy);GCTX.lineTo(cx-g1,cy);
+    GCTX.moveTo(cx+g1,cy);GCTX.lineTo(cx+g2,cy);
+    GCTX.moveTo(cx,cy-g2);GCTX.lineTo(cx,cy-g1);
+    GCTX.moveTo(cx,cy+g1);GCTX.lineTo(cx,cy+g2);
+    GCTX.stroke();
+    GCTX.restore();
+  }
+
+  // joystick: fixed base, never moves from its place
+  if(state==='playing'){
+    const jb=jbase();
+    GCTX.save();
+    GCTX.fillStyle='rgba(255,255,255,.06)';
+    GCTX.beginPath();GCTX.arc(jb.x,jb.y,58,0,6.2832);GCTX.fill();
+    GCTX.strokeStyle='rgba(255,255,255,.22)';GCTX.lineWidth=2;
+    GCTX.beginPath();GCTX.arc(jb.x,jb.y,58,0,6.2832);GCTX.stroke();
+    let kx=jb.x,ky=jb.y;
+    if(stick){
+      const dx=stick.x-jb.x,dy=stick.y-jb.y,d=Math.hypot(dx,dy),k=Math.min(d,58)/(d||1);
+      kx=jb.x+dx*k;ky=jb.y+dy*k;
+    }
+    GCTX.fillStyle=stick?'rgba(255,255,255,.38)':'rgba(255,255,255,.22)';
+    GCTX.beginPath();GCTX.arc(kx,ky,23,0,6.2832);GCTX.fill();
+    GCTX.restore();
   }
 }
 function loop(t){
@@ -1395,12 +1507,61 @@ COLORS.forEach((c,i)=>{
     [...swWrap.children].forEach((n,j)=>n.classList.toggle('on',j===i));};
   swWrap.appendChild(d);
 });
+/* ---- in-game settings panel ---- */
+let gsetBack='none';
+function openGset(){
+  if(state==='playing'){pause();$('paused').classList.add('hide');gsetBack='play';}
+  else if(state==='paused'){gsetBack='paused';}
+  else gsetBack=gsetBack==='menu'?'menu':'none';
+  $('gset').classList.remove('hide');
+}
+function closeGset(){
+  $('gset').classList.add('hide');
+  if(gsetBack==='play'){gsetBack='none';resume();}
+  else if(gsetBack==='paused'){gsetBack='none';$('paused').classList.remove('hide');}
+  else if(gsetBack==='menu'){gsetBack='none';$('menu').classList.remove('hide');}
+  else gsetBack='none';
+}
+$('setBtn2').onclick=openGset;
+$('gsetBack').onclick=closeGset;
+$('setBtn').onclick=()=>{$('menu').classList.add('hide');gsetBack='menu';$('gset').classList.remove('hide');};
+
+function syncDiff(){
+  ['diffSeg','diffSeg2'].forEach(id=>{
+    const g=$(id);if(!g)return;
+    [...g.children].forEach(b=>b.classList.toggle('on',b.dataset.d===curDiff));
+  });
+}
+['diffSeg','diffSeg2'].forEach(id=>{
+  const g=$(id);if(!g)return;
+  [...g.children].forEach(b=>{b.onclick=()=>{curDiff=b.dataset.d;cfg=DIFF[curDiff];syncDiff();save();};});
+});
+syncDiff();
+
+$('viewSeg').querySelectorAll('button').forEach(b=>{
+  b.classList.toggle('on',b.dataset.v===viewMode);
+  b.onclick=()=>{viewMode=b.dataset.v;applyView();save();
+    $('viewSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));};
+});
+
+LANGS.forEach(([code,name])=>{
+  const b=document.createElement('button');
+  b.textContent=name;b.dataset.l=code;b.className=(code===lang?'on':'');
+  b.onclick=()=>{lang=code;applyLang();save();};
+  $('langSeg2').appendChild(b);
+});
+COLORS.forEach((c,i)=>{
+  const d=document.createElement('div');
+  d.className='swatch'+(i===curColor?' on':'');
+  d.style.background=c;
+  d.onclick=()=>{curColor=i;color=c;save();
+    ['colorSw','colorSw2'].forEach(id=>{const w=$(id);if(w)[...w.children].forEach((n,j)=>n.classList.toggle('on',j===i));});};
+  $('colorSw2').appendChild(d);
+});
 MENU_READY=true;
 updateMenuLines();
 applyLang();
 menuAnimStart();
-</script>
-<script>
 if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
 </body>
