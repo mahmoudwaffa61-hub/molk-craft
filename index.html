@@ -54,6 +54,12 @@
   .pill{background:rgba(12,18,26,.72);border:1px solid rgba(255,255,255,.09);
         border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;
         backdrop-filter:blur(8px);white-space:nowrap}
+  #wpn{min-width:0;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+  /* icon-only pills hold one glyph, so they need less side padding than the text pills */
+  #eyeBtn,#setBtn2,#pauseBtn{padding:7px 9px}
+  /* English HUD labels are wider than the Arabic ones: tighten the row only in LTR */
+  [dir=ltr] #hud{gap:6px}
+  [dir=ltr] .pill{padding:7px 9px}
   #hpwrap{flex:1;max-width:150px;height:12px;border-radius:999px;overflow:hidden;
           background:rgba(12,18,26,.72);border:1px solid rgba(255,255,255,.09)}
   #hpbar{height:100%;width:100%;border-radius:999px;
@@ -64,10 +70,11 @@
 
   /* ---------- overlays ---------- */
   .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
-          justify-content:center;gap:16px;padding:26px;text-align:center;
+          justify-content:center;justify-content:safe center;gap:16px;padding:26px;text-align:center;
           background:radial-gradient(120% 90% at 50% 0%,#16222e 0%,#0a0e13 70%);
           z-index:10;overflow-y:auto}
   .screen.hide{display:none}
+  .screen>*{flex-shrink:0}
   .logowrap{position:relative;display:inline-block}
   .logoh{position:absolute;top:-20px;inset-inline-start:-8px;width:38px;height:36px;pointer-events:none;
         background:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22> <defs> <linearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.6%22 y2=%221%22> <stop offset=%220%22 stop-color=%22%23ff6b6b%22/> <stop offset=%220.45%22 stop-color=%22%23e63946%22/> <stop offset=%221%22 stop-color=%22%23b0202c%22/> </linearGradient> <linearGradient id=%22t%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22> <stop offset=%220%22 stop-color=%22%23ffffff%22/> <stop offset=%221%22 stop-color=%22%23e6eef4%22/> </linearGradient> </defs> <path d=%22M10 86 C16 56 32 28 54 13 C70 2 86 11 83 30 C80 49 87 70 91 86 Z%22 fill=%22url(%23g)%22/> <path d=%22M10 86 C16 56 32 28 54 13 C62 8 70 6 75 8 C60 20 44 44 36 86 Z%22 fill=%22%23a81f1f%22 opacity=%220.35%22/> <path d=%22M13 86 C19 58 34 31 55 16 C64 10 71 8 76 10%22 fill=%22none%22 stroke=%22%23ff9a9a%22 stroke-width=%222.4%22 opacity=%220.55%22 stroke-linecap=%22round%22/> <circle cx=%2276%22 cy=%2213%22 r=%2211.5%22 fill=%22%23ffffff%22/> <circle cx=%2272%22 cy=%2210%22 r=%224%22 fill=%22%23f0f4f7%22/> <rect x=%222%22 y=%2279%22 width=%2296%22 height=%2217%22 rx=%228.5%22 fill=%22url(%23t)%22/> <rect x=%222%22 y=%2279%22 width=%2296%22 height=%2217%22 rx=%228.5%22 fill=%22none%22 stroke=%22%23c9d6df%22 stroke-width=%221.2%22 opacity=%220.8%22/> </svg>") center/contain no-repeat;
@@ -94,6 +101,7 @@
   #menu .sub{font-size:clamp(11px,3.2vw,15px);font-weight:800;color:#a9bfd2;
     text-shadow:0 2px 10px rgba(0,0,0,.55);max-width:none}
   [dir=ltr] #menu .sub{letter-spacing:.22em}
+  [dir=ltr] #menu .logoh{top:-30px;inset-inline-start:-16px}
 
   .logo{font-size:40px;font-weight:900;letter-spacing:1px;line-height:1.15;
         background:linear-gradient(180deg,#8ff0c4,#2fbf71);-webkit-background-clip:text;
@@ -123,9 +131,28 @@
   .langs button{padding:9px 4px;border-radius:11px;border:1px solid rgba(255,255,255,.12);
     background:rgba(255,255,255,.04);color:#c6d5e4;font-size:13px;font-weight:700;cursor:pointer}
   .langs button.on{background:#2fbf71;color:#06120c;border-color:#2fbf71}
-  .stat{display:flex;justify-content:space-between;font-size:15px;color:#b9c9d8;
+  .stat{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:#b9c9d8;
         padding:9px 2px;border-bottom:1px dashed rgba(255,255,255,.09)}
-  .stat b{color:#eaf2f9}
+  .stat span{flex:0 0 auto}
+  /* ---------- skins shop ---------- */
+  .coinline{display:block;text-align:center;font-size:14px;font-weight:800;color:#ffe08a}
+  .coinline b{color:#fff;font-size:17px}
+  .skingrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(340px,88vw)}
+  .skincard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 9px;
+    border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
+    color:#dbe6f0;font-family:inherit;cursor:pointer;transition:transform .08s}
+  .skincard:active{transform:scale(.97)}
+  .skincard canvas.pv{display:block;position:static;inset:auto;width:72px;height:72px;background:transparent}
+  .coin{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;
+    background:radial-gradient(circle at 34% 30%,#ffe9a3,#c79a20 72%,#8a6a12);
+    box-shadow:0 0 0 1px rgba(0,0,0,.35) inset}
+  .skincard .nm{font-size:12.5px;font-weight:800;color:#eaf2f9;line-height:1.2;text-align:center}
+  .skincard .st{font-size:11.5px;font-weight:700;color:#9fb6c8}
+  .skincard.on{border-color:#2fbf71;background:rgba(47,191,113,.16)}
+  .skincard.on .st{color:#8ff0c4}
+  .skincard.lock{opacity:.78}
+  .skincard.poor .st{color:#e08b7a}
+  .stat b{color:#eaf2f9;min-width:0;text-align:end}
   .big{font-size:34px;font-weight:900;color:#7fe3a1}
   .hint{font-size:12.5px;color:#6f8296;line-height:1.7}
   #menu .hint{font-size:12px;font-weight:600;color:#8ea3b5;text-shadow:0 1px 8px rgba(0,0,0,.8)}
@@ -184,9 +211,9 @@
   <div class="pill" id="pauseBtn">⏸</div>
 </div>
 
-<div id="jumpBtn">نط</div>
-<div id="shiftBtn">شيفت</div>
-<div id="fireBtn">اضرب</div>
+<div id="jumpBtn" data-t="jump">نط</div>
+<div id="shiftBtn" data-t="crouch">شيفت</div>
+<div id="fireBtn" data-t="fire">اضرب</div>
 
 <!-- ===== MAIN MENU ===== -->
 <div class="screen" id="menu">
@@ -209,28 +236,31 @@
     <button class="btn ghost" id="howBtn" data-t="how">طريقة اللعب</button>
     <button class="btn ghost" id="setBtn" data-t="set">Settings</button>
   </div>
+  <div class="row compact">
+    <button class="btn ghost" id="skinsBtn">السكنات · 0</button>
+  </div>
   <div class="hint" id="bestLine"></div>
-  <h1 class="seoTitle">ملك كرافت - لعبة تصويب أونلاين مجانية</h1>
-  <p class="seoText">ملك كرافت لعبة تصويب أونلاين مجانية تشتغل في المتصفح وعلى الموبايل. العب ٢ ضد ٢ مع صحابك، اجمع الأسلحة من الصناديق، وابقى آخر واحد واقف. مفيش تحميل ومفيش تسجيل.</p>
+  <h1 class="seoTitle" data-t="seoTitle">ملك كرافت - لعبة تصويب أونلاين مجانية</h1>
+  <p class="seoText" data-t="seoText">ملك كرافت لعبة تصويب أونلاين مجانية تشتغل في المتصفح وعلى الموبايل. العب ٢ ضد ٢ مع صحابك، اجمع الأسلحة من الصناديق، وابقى آخر واحد واقف. مفيش تحميل ومفيش تسجيل.</p>
   <div class="credit" id="creditLine">صنع: <b>A_Craft</b> · © 2026 · AC-2026-1219-MOLK</div>
 </div>
 
 <div class="screen hide" id="net">
-  <div class="logo" style="font-size:26px">أونلاين ٢ ضد ٢</div>
+  <div class="logo" style="font-size:26px" data-t="onlineTitle">أونلاين ٢ ضد ٢</div>
   <div class="card">
     <div style="font-size:14px;opacity:.85;line-height:1.8;text-align:center">
-      اكتب كود الروم، وخلي كل صحابك يكتبوا نفس الكود في لعبتهم.<br>
-      أول اتنين فريق، والتانيين الفريق التاني.
+      <span data-t="netL1">اكتب كود الروم، وخلي كل صحابك يكتبوا نفس الكود في لعبتهم.</span><br>
+      <span data-t="netL2">أول اتنين فريق، والتانيين الفريق التاني.</span>
     </div>
-    <input id="roomIn" maxlength="8" placeholder="كود الروم"
+    <input id="roomIn" maxlength="8" data-ph="roomCode" placeholder="كود الروم"
       style="margin-top:12px;width:100%;text-align:center;font-size:22px;letter-spacing:4px;
       padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
       background:rgba(0,0,0,.35);color:#eafff7;font-family:inherit;outline:none">
     <div id="netMsg" style="margin-top:10px;font-size:13px;opacity:.8;text-align:center;min-height:18px"></div>
   </div>
   <div class="row">
-    <button class="btn" id="joinBtn">دخول</button>
-    <button class="btn ghost" id="netBack">رجوع</button>
+    <button class="btn" id="joinBtn" data-t="join">دخول</button>
+    <button class="btn ghost" id="netBack" data-t="back">رجوع</button>
   </div>
 </div>
 
@@ -243,9 +273,19 @@
     <div class="stat"><span data-t="shoot">الضرب</span><b data-t="shootV">تلقائي على أقرب عدو</b></div>
     <div class="stat"><span data-t="kb">الكيبورد</span><b data-t="kbV">WASD أو الأسهم</b></div>
     <div class="stat"><span data-t="weap">أسلحة</span><b data-t="weapV">صناديق بتنزل من الأعداء</b></div>
-    <div class="stat"><span data-t="upg">ترقيات</span><b data-t="upgV">١٠٠ AKM · ٣٠٠ عصا · ٦٠٠ قناصة · ١٠٠٠ صواريخ · ١٥٠٠ ليزر</b></div>
+    <div class="stat"><span data-t="upg">ترقيات</span><b id="upgList">١٠٠ AKM · ٣٠٠ عصا · ٦٠٠ قناصة · ١٠٠٠ صواريخ · ١٥٠٠ ليزر</b></div>
     <div class="stat"><span data-t="win">الفوز</span><b data-t="winV">اقتل أكبر عدد وابقى واقف</b></div>
   </div>
+</div>
+
+<!-- ===== SKINS ===== -->
+<div class="screen hide" id="skins">
+  <button class="xbtn" id="skinsX">✕</button>
+  <div class="logo" style="font-size:26px" data-t="skins">السكنات</div>
+  <div class="coinline"><span data-t="coins">كوينز</span>: <b id="coinBal">0</b><i class="coin"></i></div>
+  <div class="skingrid" id="skinGrid"></div>
+  <div class="hint" data-t="skinsHint">الكوينز بتتجمع من كل ماتش: ٣ كوينز لكل قتلة</div>
+  <button class="btn ghost" id="skinsBack" data-t="back">رجوع</button>
 </div>
 
 <!-- ===== SETTINGS ===== -->
@@ -316,7 +356,8 @@
   <div class="card">
     <div class="stat"><span data-t="killed">قتلت</span><b id="oKills">0</b></div>
     <div class="stat"><span data-t="survived">عشت</span><b id="oTime">0:00</b></div>
-    <div class="stat" style="border:0"><span data-t="best">أحسن نتيجة</span><b id="oBest">0</b></div>
+    <div class="stat"><span data-t="best">أحسن نتيجة</span><b id="oBest">0</b></div>
+    <div class="stat" style="border:0"><span data-t="earned">ربحت</span><b id="oCoins">+0</b></div>
   </div>
   <div class="row">
     <button class="btn" id="againBtn" data-t="again">العب تاني</button>
@@ -351,6 +392,36 @@ const I18N3={
 "zh":{"view":"视角","fp":"第一人称","tp":"第三人称"},
 "pt":{"view":"Visão","fp":"Primeira pessoa","tp":"Terceira pessoa"}};
 Object.keys(I18N3).forEach(k=>{if(I18N[k])Object.assign(I18N[k],I18N3[k]);});
+const I18N4={
+"ar":{"jump":"نط","crouch":"شيفت","fire":"اضرب","onlineTitle":"أونلاين ٢ ضد ٢",
+ "netL1":"اكتب كود الروم، وخلي كل صحابك يكتبوا نفس الكود في لعبتهم.",
+ "netL2":"أول اتنين فريق، والتانيين الفريق التاني.",
+ "roomCode":"كود الروم","join":"دخول",
+ "errLib":"مكتبة الأونلاين مش محمّلة، اتأكد إنك متصل بالنت","errConn":"مش قادر أتصل","errNet":"النت واقع، جرّب تاني",
+ "teamWin":"كسبت الفريق 🏆","drown":"غرقت في النهر!",
+ "joining":"بيدخل الروم ","room":"روم ","shareCode":"ابعت الكود لصحابك",
+ "seoTitle":"ملك كرافت - لعبة تصويب أونلاين مجانية",
+ "seoText":"ملك كرافت لعبة تصويب أونلاين مجانية تشتغل في المتصفح وعلى الموبايل. العب ٢ ضد ٢ مع صحابك، اجمع الأسلحة من الصناديق، وابقى آخر واحد واقف. مفيش تحميل ومفيش تسجيل."},
+"en":{"jump":"Jump","crouch":"Crouch","fire":"Fire","onlineTitle":"Online 2 vs 2",
+ "netL1":"Type a room code, and have your friends type the same code in their game.",
+ "netL2":"The first two players are one team, the next two are the other.",
+ "roomCode":"Room code","join":"Join",
+ "errLib":"The online library did not load. Check your internet connection.","errConn":"Can't connect","errNet":"Connection dropped. Try again.",
+ "teamWin":"Your team won 🏆","drown":"You drowned in the river!",
+ "joining":"Joining room ","room":"Room ","shareCode":"Send the code to your friends",
+ "seoTitle":"Molk Craft - Free Online Shooter Game",
+ "seoText":"Molk Craft is a free online shooter that runs in the browser and on mobile. Play 2 vs 2 with your friends, grab weapons from crates, and be the last one standing. No download, no sign-up."}};
+Object.keys(I18N4).forEach(k=>{if(I18N[k])Object.assign(I18N[k],I18N4[k]);});
+const I18N5={
+"ar":{"skins":"السكنات","coins":"كوينز","earned":"ربحت","selected":"مختار","equip":"اختار",
+ "skinsHint":"الكوينز بتتجمع من كل ماتش: ٣ كوينز لكل قتلة، وكوين كل ١٠ ثواني تعيشها",
+ "sk_classic":"كلاسيك","sk_scarf":"وشاح أحمر","sk_armor":"دروع ذهبية","sk_cape":"عباءة","sk_ghost":"هالة",
+ "w_uzi":"رشاش","w_seeker":"صاروخ موجه"},
+"en":{"skins":"Skins","coins":"Coins","earned":"Earned","selected":"Selected","equip":"Equip",
+ "skinsHint":"Coins add up every match: 3 per kill, plus 1 for every 10 seconds you survive",
+ "sk_classic":"Classic","sk_scarf":"Red scarf","sk_armor":"Gold armour","sk_cape":"Hero cape","sk_ghost":"Ghost aura",
+ "w_uzi":"SMG","w_seeker":"Seeker"}};
+Object.keys(I18N5).forEach(k=>{if(I18N[k])Object.assign(I18N[k],I18N5[k]);});
 const DUO_T={ar:'٢ ضد ٢',en:'2 vs 2',es:'2 vs 2',fr:'2 vs 2',de:'2 vs 2',tr:'2 vs 2',ru:'2 vs 2',hi:'2 vs 2',zh:'2 vs 2',pt:'2 vs 2'};
 const ON_T={ar:'أونلاين',en:'Online',es:'En línea',fr:'En ligne',de:'Online',tr:'Çevrimiçi',ru:'Онлайн',hi:'ऑनलाइन',zh:'在线',pt:'Online'};
 Object.keys(I18N).forEach(k=>{if(DUO_T[k])I18N[k].duo=DUO_T[k];if(ON_T[k])I18N[k].online=ON_T[k];});
@@ -395,6 +466,13 @@ function project(x,y){
 function angDiff(a,b){let d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;}
 
 const COLORS=['#4fd1c5','#f6c453','#c084fc'];
+const SKINS=[
+  {id:'classic', cost:0,    em:'🎽'},
+  {id:'scarf',   cost:120,  em:'🧣'},
+  {id:'armor',   cost:300,  em:'🛡️'},
+  {id:'cape',    cost:600,  em:'🦸'},
+  {id:'ghost',   cost:1000, em:'👻'}
+];
 const DIFF={
   easy:  {dmg:0, bspd:80,  rate:1.9, max:3, spawn:3.0},
   normal:{dmg:3, bspd:95,  rate:1.5, max:4, spawn:2.6},
@@ -409,18 +487,23 @@ const WEAPONS=[
   {id:'akm',    name:'AKM',       icon:'🔥', dmg:11, spd:820, fire:0.13, life:1.15, pellets:1, spread:0.05, col:'#ffd166'},
   {id:'sniper', name:'قناصة',     icon:'🎯', dmg:55, spd:1400,fire:0.85, life:1.40, pellets:1, spread:0,    col:'#9be7ff', pierce:3},
   {id:'rocket', name:'مدفع صواريخ',icon:'🚀',dmg:34, spd:400, fire:1.15, life:1.80, pellets:1, spread:0,    col:'#ff7a45', splash:95},
-  {id:'laser',  name:'ليزر',      icon:'⚡', dmg:0,  spd:0,   fire:0.05, life:0,    pellets:0, spread:0,    col:'#66f0ff', beam:true, dps:95, range:900, cone:0.17}
+  {id:'laser',  name:'ليزر',      icon:'⚡', dmg:0,  spd:0,   fire:0.05, life:0,    pellets:0, spread:0,    col:'#66f0ff', beam:true, dps:95, range:900, cone:0.17},
+  {id:'uzi',    name:'رشاش',      icon:'💨', dmg:6,  spd:900, fire:0.075,life:0.85, pellets:1, spread:0.13, col:'#bfe3ff'},
+  {id:'seeker', name:'صاروخ موجه',icon:'☄️',dmg:13, spd:380, fire:0.62, life:2.40, pellets:1, spread:0,    col:'#ff9ad5', homing:true}
 ];
 const UNLOCKS=[
   {at:100,  wi:5, name:'AKM',          sub:'١٠٠ قتلة',  flag:'akm'},
   {at:300,  wi:3, name:'عصا سحرية',    sub:'٣٠٠ قتلة',  flag:'staff'},
   {at:600,  wi:6, name:'قناصة',        sub:'٦٠٠ قتلة',  flag:'sniper'},
+  {at:800,  wi:9, name:'رشاش',         sub:'٨٠٠ قتلة',  flag:'uzi'},
   {at:1000, wi:7, name:'مدفع صواريخ',  sub:'١٠٠٠ قتلة', flag:'rocket'},
+  {at:1200, wi:10,name:'صاروخ موجه',   sub:'١٢٠٠ قتلة', flag:'seeker'},
   {at:1500, wi:8, name:'ليزر',         sub:'١٥٠٠ قتلة', flag:'laser'}
 ];
 const FREEZE_T=1.7;
 let cfg=DIFF.normal, color=COLORS[0], gameMode='survive';
 let curDiff='normal', curColor=0, best=0, lang='ar', totalKills=0;
+let coins=0, ownedSkins=['classic'], skinId='classic', runBanked=false, previewSkin=null;
 function t(k){const a=I18N[lang]||I18N.en;return (a&&a[k])||I18N.en[k]||k;}
 function wname(W){return W.id==='akm'?'AKM':t('w_'+W.id);}
 try{
@@ -430,16 +513,22 @@ try{
   if(typeof st.best==='number')best=st.best;
   if(typeof st.totalKills==='number')totalKills=st.totalKills;
   if(st.lang&&I18N[st.lang])lang=st.lang;
+  if(typeof st.coins==='number'&&isFinite(st.coins)&&st.coins>0)coins=Math.floor(st.coins);
+  if(Array.isArray(st.skins)){const ok=st.skins.filter(id=>SKINS.some(k=>k.id===id));if(ok.length)ownedSkins=ok;}
+  if(ownedSkins.indexOf('classic')<0)ownedSkins.unshift('classic');
+  if(typeof st.skin==='string'&&ownedSkins.indexOf(st.skin)>=0)skinId=st.skin;
   if(st.view==='fp'||st.view==='tp')viewMode=st.view;
   if(typeof st.fx==='boolean')SND.fx=st.fx;
   if(typeof st.music==='boolean')SND.music=st.music;
 }catch(_){}
 cfg=DIFF[curDiff];color=COLORS[curColor];applyView();
+let overKey='over';
 function applyLang(){
   document.documentElement.lang=lang;
   document.documentElement.dir=(lang==='ar')?'rtl':'ltr';
   document.title=t('title')+' | '+t('tag');
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t);});
+  document.querySelectorAll('[data-ph]').forEach(el=>{el.placeholder=t(el.dataset.ph);});
   const cl=$('creditLine');
   if(cl)cl.innerHTML=t('credit')+': <b>A_Craft</b> · © 2026 · AC-2026-1219-MOLK';
   ['langSeg','langSeg2'].forEach(id=>{
@@ -447,7 +536,13 @@ function applyLang(){
     if(ls)[...ls.children].forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   });
   updateMenuLines();
-  if(player&&wpnEl){const W=WEAPONS[player.wp||0];wpnEl.textContent=W.icon+' '+wname(W);}
+  const W=WEAPONS[(player&&player.wp)||0];
+  if(wpnEl)wpnEl.textContent=W.icon+' '+wname(W);
+  const ul=$('upgList');
+  if(ul)ul.textContent=UNLOCKS.map(u=>u.at+' '+wname(WEAPONS[u.wi])).join(' · ');
+  refreshShop();
+  const olg=document.querySelector('#over .logo');
+  if(olg&&state==='over')olg.textContent=t(overKey);
 }
 function updateMenuLines(){
   const k=$('lvlKills'), fill=$('lvlFill'), nx=$('lvlNext'), bl=$('bestLine');
@@ -461,12 +556,69 @@ function updateMenuLines(){
   if(nx){
     if(next){
       const nm=(next.wi===5?'AKM':t('w_'+WEAPONS[next.wi].id));
-      nx.textContent=t('next')+': '+nm+' · '+t('left')+' '+(next.at-totalKills)+' '+t('kills');
+      const need=next.at-totalKills;
+      nx.textContent=t('next')+': '+nm+' · '+(lang==='en'?(need+' '+t('kills')+' '+t('left')):(t('left')+' '+need+' '+t('kills')));
     } else nx.textContent=t('allw');
   }
   if(bl)bl.textContent=best>0?(t('best')+': '+best+' '+t('kills')):'';
 }
-function save(){try{localStorage.setItem('molkcraft',JSON.stringify({diff:curDiff,color:curColor,best:best,lang:lang,totalKills:totalKills,view:viewMode,fx:SND.fx,music:SND.music}))}catch(_){}}
+function save(){try{localStorage.setItem('molkcraft',JSON.stringify({diff:curDiff,color:curColor,best:best,lang:lang,totalKills:totalKills,view:viewMode,fx:SND.fx,music:SND.music,coins:coins,skins:ownedSkins,skin:skinId}))}catch(_){}}
+
+/* ================= skins shop & coins ================= */
+function drawSkinPreview(cv,skId){
+  const dpr=Math.min(2,window.devicePixelRatio||1),S=72;
+  cv.width=S*dpr;cv.height=S*dpr;cv.style.width=S+'px';cv.style.height=S+'px';
+  const c2=cv.getContext('2d');
+  const oldCtx=GCTX,oldPv=previewSkin;
+  GCTX=c2;previewSkin=skId;
+  try{
+    c2.setTransform(dpr,0,0,dpr,0,0);
+    c2.clearRect(0,0,S,S);
+    drawChar({sx:S/2,sy:S-9,s:0.90},color,false,null,0,'sword',true,false);
+  }catch(_){}
+  GCTX=oldCtx;previewSkin=oldPv;
+}
+function renderSkins(){
+  const g=$('skinGrid');if(!g)return;
+  g.innerHTML='';
+  SKINS.forEach(sk=>{
+    const owned=ownedSkins.indexOf(sk.id)>=0;
+    const b=document.createElement('button');
+    b.className='skincard'+(sk.id===skinId?' on':'')+(owned?'':' lock')+((!owned&&coins<sk.cost)?' poor':'');
+    const cv=document.createElement('canvas');cv.className='pv';
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=t('sk_'+sk.id);
+    const st=document.createElement('span');st.className='st';
+    st.textContent=(sk.id===skinId)?t('selected'):(owned?t('equip'):(sk.cost+' '+t('coins')));
+    b.appendChild(cv);b.appendChild(nm);b.appendChild(st);
+    b.onclick=()=>pickSkin(sk);
+    g.appendChild(b);
+    drawSkinPreview(cv,sk.id);
+  });
+}
+function pickSkin(sk){
+  if(ownedSkins.indexOf(sk.id)<0){
+    if(coins<sk.cost){SFX.click();return;}
+    coins-=sk.cost;ownedSkins.push(sk.id);SFX.pickup();
+  }else SFX.click();
+  skinId=sk.id;save();refreshShop();
+}
+function refreshShop(){
+  const b=$('skinsBtn');
+  if(b)b.textContent=t('skins')+' · '+coins;
+  const cb=$('coinBal');
+  if(cb)cb.textContent=coins;
+  renderSkins();
+}
+function bankRun(){
+  if(runBanked)return 0;
+  runBanked=true;
+  const g=Math.max(0,kills*3+Math.floor(elapsed/10));
+  if(g>0){coins+=g;save();}
+  const e=$('oCoins');
+  if(e)e.textContent='+'+g;
+  refreshShop();
+  return g;
+}
 
 /* ================= state ================= */
 let state='menu';           // menu | playing | paused | over
@@ -486,10 +638,18 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' ')e.prev
   if(e.key===' '&&state==='playing'&&jumpT<=0){jumpT=JUMP;SFX.jump();}
   if(e.key==='Shift'&&state==='playing')doCrouch();
   if(e.key==='Escape'&&state==='playing')pause();
-  if(state==='playing'&&e.key>='1'&&e.key<='9'){
-    const k=+e.key-1;
+  if(state==='playing'&&e.key>='0'&&e.key<='9'){
+    const k=(e.key==='0')?9:(+e.key-1);
     if(canUse(k))setWeapon(k);
   }});
+addEventListener('wheel',e=>{
+  if(state!=='playing')return;
+  const step=e.deltaY>0?1:-1;
+  for(let n=1;n<=WEAPONS.length;n++){
+    const k=(player.wp+step*n+WEAPONS.length*2)%WEAPONS.length;
+    if(canUse(k)){setWeapon(k);break;}
+  }
+},{passive:true});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;});
 let aimPtrX=0;
 function setPitch(v){aimPitch=Math.max(-1,Math.min(1,v));}
@@ -582,6 +742,8 @@ const SFX={
     else if(wid==='rocket'||wid==='cannon'){tone(190,0.22,'sawtooth',0.09,60);noise(0.16,0.09,900);}
     else if(wid==='shotgun'){noise(0.13,0.13,2400);tone(220,0.10,'square',0.06,90);}
     else if(wid==='akm'){tone(430,0.05,'square',0.055,180);noise(0.05,0.08,3000);}
+    else if(wid==='uzi'){tone(560,0.035,'square',0.045,240);noise(0.035,0.06,3400);}
+    else if(wid==='seeker'){tone(300,0.18,'sawtooth',0.06,120);noise(0.10,0.06,1600);}
     else if(wid==='laser'||wid==='staff'){tone(880,0.07,'sawtooth',0.05,1500);}
     else {noise(0.05,0.06,2600);tone(520,0.06,'square',0.05,260);}
   },
@@ -778,6 +940,19 @@ function drawWeaponIcon(cx,cy,s,kind,col){
     GCTX.beginPath();GCTX.moveTo(cx-s*0.58,cy+s*0.26);GCTX.lineTo(cx+s*0.58,cy-s*0.30);GCTX.stroke();
     GCTX.lineWidth=Math.max(1.6,s*0.17);
     GCTX.beginPath();GCTX.moveTo(cx-s*0.06,cy-s*0.01);GCTX.lineTo(cx-s*0.28,cy+s*0.44);GCTX.stroke();
+  }else if(kind==='uzi'){
+    GCTX.lineWidth=Math.max(2.4,s*0.32);
+    GCTX.beginPath();GCTX.moveTo(cx-s*0.30,cy+s*0.20);GCTX.lineTo(cx+s*0.46,cy-s*0.24);GCTX.stroke();
+    GCTX.lineWidth=Math.max(1.8,s*0.20);
+    GCTX.beginPath();GCTX.moveTo(cx-s*0.02,cy-s*0.02);GCTX.lineTo(cx-s*0.16,cy+s*0.40);GCTX.stroke();
+    GCTX.beginPath();GCTX.moveTo(cx-s*0.30,cy+s*0.20);GCTX.lineTo(cx-s*0.52,cy+s*0.34);GCTX.stroke();
+  }else if(kind==='seeker'){
+    GCTX.lineWidth=Math.max(2.2,s*0.28);
+    GCTX.beginPath();GCTX.moveTo(cx-s*0.50,cy+s*0.32);GCTX.lineTo(cx+s*0.30,cy-s*0.22);GCTX.stroke();
+    GCTX.fillStyle=col;
+    GCTX.beginPath();
+    GCTX.moveTo(cx+s*0.60,cy-s*0.40);GCTX.lineTo(cx+s*0.24,cy-s*0.30);
+    GCTX.lineTo(cx+s*0.34,cy-s*0.02);GCTX.closePath();GCTX.fill();
   }else{
     GCTX.lineWidth=Math.max(2,s*0.34);
     GCTX.beginPath();GCTX.moveTo(cx-s*0.42,cy+s*0.36);GCTX.lineTo(cx+s*0.44,cy-s*0.38);GCTX.stroke();
@@ -790,6 +965,8 @@ function canUse(i){
   if(i===6)return !!player.sniper;
   if(i===7)return !!player.rocket;
   if(i===8)return !!player.laser;
+  if(i===9)return !!player.uzi;
+  if(i===10)return !!player.seeker;
   return true;
 }
 function setWeapon(i){
@@ -874,18 +1051,18 @@ function netEnsureBots(){
   if(now>aiSpawnAt){ aiSpawnAt=0; spawnBot(1); bots[bots.length-1].ai=true; }
 }
 function netConnect(room,cb){
-  if(typeof mqtt==='undefined'){ if(cb)cb('مكتبة الأونلاين مش محمّلة، اتأكد إنك متصل بالنت'); return; }
+  if(typeof mqtt==='undefined'){ if(cb)cb(t('errLib')); return; }
   myId=Math.random().toString(36).slice(2,8);
   netRoom=room;
   try{
     NET=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',
       {clientId:'molk_'+myId,clean:true,connectTimeout:9000,reconnectPeriod:4000});
-  }catch(e){ if(cb)cb('مش قادر أتصل'); return; }
+  }catch(e){ if(cb)cb(t('errConn')); return; }
   NET.on('connect',function(){
     NET.subscribe('molkcraft/v1/'+room);
     if(cb)cb(null);
   });
-  NET.on('error',function(){ if(cb)cb('النت واقع، جرّب تاني'); });
+  NET.on('error',function(){ if(cb)cb(t('errNet')); });
   NET.on('message',function(t,pl){
     var m;try{m=JSON.parse(pl.toString());}catch(e){return;}
     if(m.i===myId)return;
@@ -944,13 +1121,13 @@ function netSync(){
 
 /* ================= game flow ================= */
 function startGame(mode){
-  player={x:WORLD/2,y:WORLD/2,hp:100,fire:0,dir:camAngle,vx:0,vy:0,walk:0,wp:0,akm:false,staff:false,sniper:false,rocket:false,laser:false};
+  player={x:WORLD/2,y:WORLD/2,hp:100,fire:0,dir:camAngle,vx:0,vy:0,walk:0,wp:0,akm:false,staff:false,sniper:false,rocket:false,laser:false,uzi:false,seeker:false};
   aimAngle=camAngle;aimPitch=0;
   let startWp=0;
   for(const u of UNLOCKS){if(totalKills>=u.at){player[u.flag]=true;startWp=u.wi;}}
   bannerT=0;
   buildDeco();
-  bots=[];bullets=[];parts=[];drops=[];kills=0;elapsed=0;spawnT=0;stick=null;jumpT=0;crouch=false;
+  bots=[];bullets=[];parts=[];drops=[];kills=0;elapsed=0;spawnT=0;stick=null;jumpT=0;crouch=false;runBanked=false;
   {const sb=document.getElementById('shiftBtn');if(sb)sb.classList.remove('act');}
   {const sb=document.getElementById('shiftBtn');if(sb)sb.classList.remove('act');}
   gameMode=(mode==='duo')?'duo':(mode==='online'?'online':'survive');
@@ -992,13 +1169,17 @@ function winRound(){
   $('oTime').textContent=fmt(elapsed);
   $('oBest').textContent=best;
   const lg=document.querySelector('#over .logo');
-  if(lg){lg.textContent='كسبت الفريق 🏆';}
+  overKey='teamWin';
+  if(lg){lg.textContent=t('teamWin');}
+  bankRun();
   $('over').classList.remove('hide');
 }
 function gameOver(reason){
   {['fireBtn','jumpBtn','shiftBtn'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on');});}
+  overKey=reason||'over';
   const lg=document.querySelector('#over .logo');
-  if(lg){lg.textContent=reason||'خلصت اللعبة';}
+  if(lg){lg.textContent=t(overKey);}
+  bankRun();
   state='over';hud.classList.remove('on');
   if(kills>best){best=kills;}
   save();updateMenuLines();
@@ -1080,7 +1261,7 @@ function update(dt){
       player.hp=0;
       hpBar.style.width='0%';
       if(gameMode==='online'){netRespawn();}
-      else{gameOver('غرقت في النهر!');return;}
+      else{gameOver('drown');return;}
     }
   }
 
@@ -1239,6 +1420,7 @@ function shade(hex,k){
 }
 function drawChar(pr,col,isPlayer,aimPt,walk,wkind,faceFront,swordHat){
   const r=Math.max(4,R*pr.s);
+  const skA=(previewSkin!==null)?previewSkin:(isPlayer?skinId:'');
   const w=walk||0;
   const bob=Math.abs(Math.sin(w))*r*0.06;
   const baseY=pr.sy-bob;
@@ -1248,6 +1430,32 @@ function drawChar(pr,col,isPlayer,aimPt,walk,wkind,faceFront,swordHat){
   // shadow
   GCTX.fillStyle='rgba(0,0,0,.34)';
   GCTX.beginPath();GCTX.ellipse(pr.sx,pr.sy,r*1.02,r*0.30,0,0,6.2832);GCTX.fill();
+
+  // skin: ghost aura
+  if(skA==='ghost'){
+    const ag=GCTX.createRadialGradient(pr.sx,baseY-r*1.2,r*0.2,pr.sx,baseY-r*1.2,r*2.7);
+    ag.addColorStop(0,'rgba(206,246,255,.34)');ag.addColorStop(.55,'rgba(180,235,255,.13)');
+    ag.addColorStop(1,'rgba(180,235,255,0)');
+    GCTX.fillStyle=ag;
+    GCTX.beginPath();GCTX.arc(pr.sx,baseY-r*1.2,r*2.7,0,6.2832);GCTX.fill();
+  }
+  // skin: cape
+  if(skA==='cape'){
+    const cg=GCTX.createLinearGradient(pr.sx,baseY-r*2.2,pr.sx,baseY+r*0.1);
+    cg.addColorStop(0,'#a8232f');cg.addColorStop(1,'#5d1220');
+    GCTX.fillStyle=cg;
+    GCTX.beginPath();
+    GCTX.moveTo(pr.sx-r*0.50,baseY-r*2.16);
+    GCTX.quadraticCurveTo(pr.sx-r*1.42,baseY-r*0.95,pr.sx-r*1.08,baseY+r*0.26);
+    GCTX.quadraticCurveTo(pr.sx,baseY+r*0.46,pr.sx+r*1.08,baseY+r*0.26);
+    GCTX.quadraticCurveTo(pr.sx+r*1.42,baseY-r*0.95,pr.sx+r*0.50,baseY-r*2.16);
+    GCTX.closePath();GCTX.fill();
+    GCTX.strokeStyle='rgba(7,13,19,.35)';GCTX.lineWidth=Math.max(1,r*0.05);
+    GCTX.beginPath();
+    GCTX.moveTo(pr.sx-r*0.50,baseY-r*2.16);
+    GCTX.quadraticCurveTo(pr.sx-r*1.42,baseY-r*0.95,pr.sx-r*1.08,baseY+r*0.26);
+    GCTX.stroke();
+  }
 
   // legs with boots
   const hipY=baseY-r*1.06;
@@ -1283,6 +1491,19 @@ function drawChar(pr,col,isPlayer,aimPt,walk,wkind,faceFront,swordHat){
   GCTX.fillStyle='rgba(255,255,255,.12)';
   roundRect(pr.sx-tw*0.32,tTop+r*0.02,tw*0.64,r*0.15,r*0.07);GCTX.fill();
 
+  // skin: gold armour
+  if(skA==='armor'){
+    const gg=GCTX.createLinearGradient(0,tTop-r*0.05,0,tTop+r*0.24);
+    gg.addColorStop(0,'#ffe9a3');gg.addColorStop(1,'#c79a20');
+    GCTX.fillStyle=gg;
+    roundRect(pr.sx-tw*0.64,tTop-r*0.04,r*0.38,r*0.24,r*0.11);GCTX.fill();
+    roundRect(pr.sx+tw*0.26,tTop-r*0.04,r*0.38,r*0.24,r*0.11);GCTX.fill();
+    GCTX.fillStyle='rgba(255,255,255,.55)';
+    GCTX.beginPath();GCTX.arc(pr.sx,tTop+th*0.40,r*0.15,0,6.2832);GCTX.fill();
+    GCTX.fillStyle='rgba(120,80,0,.55)';
+    GCTX.beginPath();GCTX.arc(pr.sx,tTop+th*0.40,r*0.07,0,6.2832);GCTX.fill();
+  }
+
   // back arm
   GCTX.fillStyle=dark;
   roundRect(pr.sx-tw*0.60,tTop+r*0.16,r*0.30,r*0.74,r*0.14);GCTX.fill();
@@ -1293,6 +1514,16 @@ function drawChar(pr,col,isPlayer,aimPt,walk,wkind,faceFront,swordHat){
   const hy=tTop-r*0.40;
   GCTX.fillStyle=skinD;
   roundRect(pr.sx-r*0.16,hy+r*0.26,r*0.32,r*0.30,r*0.10);GCTX.fill();
+
+  // skin: red scarf (drawn over the chin so it reads at small sizes)
+  if(skA==='scarf'){
+    GCTX.fillStyle='#b8322b';
+    roundRect(pr.sx+r*0.06,hy+r*0.36,r*0.30,r*0.62,r*0.12);GCTX.fill();
+    GCTX.fillStyle='#e0453c';
+    roundRect(pr.sx-r*0.50,hy+r*0.34,r*1.00,r*0.30,r*0.14);GCTX.fill();
+    GCTX.fillStyle='rgba(255,255,255,.26)';
+    roundRect(pr.sx-r*0.44,hy+r*0.37,r*0.88,r*0.08,r*0.04);GCTX.fill();
+  }
   if(faceFront){
     // face towards the viewer
     GCTX.fillStyle=skin;
@@ -1821,17 +2052,21 @@ function draw(){
     GCTX.save();
     GCTX.globalAlpha=a;
     GCTX.textAlign='center';GCTX.textBaseline='middle';
-    const fs=Math.round(Math.min(W,H)*0.13);
+    const FFB='system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif';
+    let fs=Math.round(Math.min(W,H)*0.13);
+    GCTX.font='900 '+fs+'px '+FFB;
+    while(fs>14&&GCTX.measureText(bannerTxt).width>W*0.86){fs-=2;GCTX.font='900 '+fs+'px '+FFB;}
     const cy=H*0.28;
     const bg=GCTX.createRadialGradient(W/2,cy,10,W/2,cy,fs*3.2);
     bg.addColorStop(0,'rgba(3,9,7,.78)');bg.addColorStop(.55,'rgba(3,9,7,.42)');bg.addColorStop(1,'rgba(3,9,7,0)');
     GCTX.fillStyle=bg;GCTX.beginPath();GCTX.arc(W/2,cy,fs*3.2,0,6.2832);GCTX.fill();
-    GCTX.font='900 '+fs+'px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif';
     GCTX.shadowColor='rgba(255,209,102,.75)';GCTX.shadowBlur=28;
     GCTX.fillStyle='#ffd166';
     GCTX.fillText(bannerTxt,W/2,cy);
     GCTX.shadowBlur=0;
-    GCTX.font='800 '+Math.round(fs*0.30)+'px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif';
+    let sfs=Math.round(fs*0.30);
+    GCTX.font='800 '+sfs+'px '+FFB;
+    while(sfs>9&&GCTX.measureText(bannerSub).width>W*0.9){sfs-=1;GCTX.font='800 '+sfs+'px '+FFB;}
     GCTX.fillStyle='rgba(255,240,200,.95)';
     GCTX.fillText(bannerSub,W/2,cy+fs*0.80);
     GCTX.restore();
@@ -1904,7 +2139,7 @@ $('netBack').onclick=()=>{$('net').classList.add('hide');$('menu').classList.rem
 $('joinBtn').onclick=()=>{
   var room=($('roomIn').value||'').trim().toUpperCase();
   if(!room){room=Math.random().toString(36).slice(2,7).toUpperCase();$('roomIn').value=room;}
-  $('netMsg').textContent='بيدخل الروم '+room+'...';
+  $('netMsg').textContent=t('joining')+room+'...';
   myTeam=0;
   var started=false;
   netConnect(room,function(err){
@@ -1913,7 +2148,7 @@ $('joinBtn').onclick=()=>{
     $('net').classList.add('hide');
     $('menu').classList.add('hide');
     startGame('online');
-    setTimeout(function(){ bannerTxt='روم '+room; bannerSub='ابعت الكود لصحابك'; bannerT=4; },300);
+    setTimeout(function(){ bannerTxt=t('room')+room; bannerSub=t('shareCode'); bannerT=4; },300);
   });
 };
 $('againBtn').onclick=()=>startGame(gameMode);
@@ -1924,6 +2159,9 @@ $('pauseBtn').onclick=()=>{state==='playing'?pause():resume();};
 $('howBtn').onclick=()=>{$('menu').classList.add('hide');$('how').classList.remove('hide');};
 {const _hb=$('howBack');if(_hb)_hb.onclick=()=>{$('how').classList.add('hide');$('menu').classList.remove('hide');};}
 $('setBtn').onclick=()=>{$('menu').classList.add('hide');$('settings').classList.remove('hide');};
+$('skinsBtn').onclick=()=>{refreshShop();$('menu').classList.add('hide');$('skins').classList.remove('hide');};
+$('skinsX').onclick=()=>{$('skins').classList.add('hide');$('menu').classList.remove('hide');};
+$('skinsBack').onclick=()=>{$('skins').classList.add('hide');$('menu').classList.remove('hide');};
 $('setBack').onclick=()=>{$('settings').classList.add('hide');$('menu').classList.remove('hide');};
 $('howX').onclick=()=>{$('how').classList.add('hide');$('menu').classList.remove('hide');};
 $('setX').onclick=()=>{$('settings').classList.add('hide');$('menu').classList.remove('hide');};
