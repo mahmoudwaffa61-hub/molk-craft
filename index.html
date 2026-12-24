@@ -871,18 +871,20 @@ const I18N7={
  "srvPriceLbl":"السعر","srvHonest":"السيرفر نفسه لسه بيتجهز — لحد ما يتفعّل، اللعب شغال على شبكة اللعبة الحالية.",
  "srvWallets":"حوّل على المحفظة دي","srvStep":"بعد ما تدفع ابعت صورة التحويل وهيوصلك كود. اكتبه هنا:",
  "srvPh":"SRV-XXXXX-XXXXX","srvOk":"تم! السيرفر الخاص اتفتح على حسابك.",
- "srvOnTitle":"السيرفر الخاص مفتوح على حسابك","srvOnBody":"هنفعّله ونبعتلك على نفس الرقم أول ما يشتغل.",
+ "srvOnTitle":"السيرفر الخاص مفتوح على حسابك","srvOnBody":"السيرفر لسه مش شغال — بيتجهز دلوقتي، وأول ما يشتغل هنبعتلك رسالة على نفس الرقم.",
  "srvGuestMsg":"سجّل دخول الأول عشان تفتح السيرفر الخاص.","srvSignIn":"تسجيل الدخول",
  "srvCoinCode":"ده كود كوينز، مش كود سيرفر خاص.","srvAlready":"السيرفر الخاص مفتوح عندك خلاص.",
- "srvWa":"بعد التحويل ابعت صورة التحويل على واتساب على الرقم ده:"},
+ "srvWa":"بعد التحويل ابعت صورة التحويل على واتساب على الرقم ده:",
+ "rSrvCode":"ده كود سيرفر خاص. اكتبه في شاشة «سيرفر خاص» مش هنا.","rNoCoin":"الكود ده مش كود كوينز."},
 "en":{"srvTitle":"Private server","srvWhat":"A room of your own, holding more than 100 players.",
  "srvPriceLbl":"Price","srvHonest":"The server itself is still being set up — until it is live, play runs on the game's current network.",
  "srvWallets":"Send the money to this wallet","srvStep":"After you pay, send the transfer proof and you will get a code. Type it here:",
  "srvPh":"SRV-XXXXX-XXXXX","srvOk":"Done! The private server is unlocked on your account.",
- "srvOnTitle":"Private server unlocked on your account","srvOnBody":"We will switch it on and message you as soon as it is live.",
+ "srvOnTitle":"Private server unlocked on your account","srvOnBody":"The server is not running yet - it is being set up, and we will message you as soon as it is live.",
  "srvGuestMsg":"Sign in first to unlock the private server.","srvSignIn":"Sign in",
  "srvCoinCode":"That is a coin code, not a private server code.","srvAlready":"Your private server is already unlocked.",
- "srvWa":"After you pay, send the transfer screenshot on WhatsApp to this number:"}};
+ "srvWa":"After you pay, send the transfer screenshot on WhatsApp to this number:",
+ "rSrvCode":"That is a private server code. Type it on the «Private server» screen, not here.","rNoCoin":"That code is not a coin code."}};
 Object.keys(I18N7).forEach(k=>{if(I18N[k])Object.assign(I18N[k],I18N7[k]);});
 const I18N8={
 "ar":{"accFile":"انت فاتح اللعبه من ملف محفوظ. الدخول بجوجل شغال من لينك اللعبه بس — افتح اللعبه من اللينك، أو سجّل بالايميل عادي.",
@@ -3281,8 +3283,10 @@ function doRedeem(){
       };
       return step(0).then(function(){
         if(!found)throw new Error('missing');
+        if(srvIsServerCode(found.ref.id,found.data))throw new Error('srvcode');
         if(found.data.usedBy)throw new Error('used');
         const d=found.data;
+        if(!(typeof d.coins==='number'?d.coins:0))throw new Error('nocoin');
         const amt=(typeof d.coins==='number')?d.coins:((typeof d.coinCount==='number')?d.coinCount:0);
         return tx.get(uRef).then(function(us){
           const cur=us.exists?(us.data().balance||0):0;
@@ -3299,7 +3303,9 @@ function doRedeem(){
       SFX.pickup();renderRedeem();
     }).catch(function(e){
       const m=String((e&&e.message)||'');
-      if(m.indexOf('used')>=0)rwMsg(t('rUsed2'),false);
+      if(m.indexOf('srvcode')>=0)rwMsg(t('rSrvCode'),false);
+      else if(m.indexOf('nocoin')>=0)rwMsg(t('rNoCoin'),false);
+      else if(m.indexOf('used')>=0)rwMsg(t('rUsed2'),false);
       else if(m.indexOf('missing')>=0)rwMsg(t('rNoCode'),false);
       else rwMsg(t('rNet'),false);
       SFX.click();
