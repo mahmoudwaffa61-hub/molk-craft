@@ -3202,7 +3202,8 @@ COLORS.forEach((c,i)=>{
 const KC_BUY_LINK=true; /* false in the portal builds: no external links */
 const KC_SECRET='A6E1DFF5E2BE8B2E';
 const KC_B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const KC_PACKS={A:{coins:60,egp:50},B:{coins:100,egp:80},C:{coins:1000,egp:480}};
+const KC_PACKS={A:{coins:60,egp:50},B:{coins:100,egp:80},C:{coins:1000,egp:480},D:{coins:1000000,egp:30000}};
+function kcNum(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
 function kcHash(s,seed){
   let h=seed>>>0;
   for(let i=0;i<s.length;i++){h^=s.charCodeAt(i)&0xFFFF;h=Math.imul(h,16777619)>>>0;}
@@ -3487,9 +3488,9 @@ function renderPay(){
     packs.textContent='';
     Object.keys(KC_PACKS).forEach(function(k){
       const d=document.createElement('div');d.className='pcard';
-      const c=document.createElement('div');c.className='pcoins';c.textContent=KC_PACKS[k].coins;
+      const c=document.createElement('div');c.className='pcoins'+(KC_PACKS[k].coins>=100000?' big':'');c.textContent=kcNum(KC_PACKS[k].coins);
       const u=document.createElement('div');u.className='punit';u.textContent=t('coins');
-      const p=document.createElement('div');p.className='pprice';p.textContent=KC_PACKS[k].egp+' '+t('egp');
+      const p=document.createElement('div');p.className='pprice';p.textContent=kcNum(KC_PACKS[k].egp)+' '+t('egp');
       d.appendChild(c);d.appendChild(u);d.appendChild(p);packs.appendChild(d);
     });
   }
@@ -3811,7 +3812,11 @@ var TX={
   mTitle:"مهام اليوم",mHint:"بتتجدد كل يوم الساعة ١٢ بالليل",
   claim:"استلم",claimed:"تم الاستلام",coins:"كوينز",done:"خلصت",
   errPay:"مش قادر أضيف الكوينز دلوقتي، جرّب تاني",
-  starNote:"الكوينز مقفولة دلوقتي، خدت ⭐",uidCopied:"اتنسخ ✓",
+  starNote:"الكوينز مقفولة دلوقتي، خدت ⭐",
+  milTitle:"مليون كوينز",milBtn:"🔒 اقبض المليون",milLeft:"باقي",milYears:"سنين",milYear1:"سنة",milDays:"يوم",milDay2:"يومين",
+  milTap1:"لسه بدري يا معلم 😄",milTap2:"المليون محجوز للحبايب، استنى سنين",milTap3:"الكهربا غالية والكوينز أغلى",
+  milTap4:"جرّب تاني بعد ١٠ سنين، وأنا أوعدك أفكر",milTap5:"الصبر مفتاح المليون",milTap6:"لو المليون كان بالساهل كان اسمه ألف",
+  milHint:"بتنقص ثانية كل ثانية بتلعب فيها",uidCopied:"اتنسخ ✓",
   starTitle:"نجوم المكافآت",starHint:"النجوم بتتجمع من المهام والصندوق، وتفتح بيها سكنات حصرية مش في المحل",
   selected:"مختار",equip:"اختار",star:"نجمة",
   mKill:"اقتل ٢٠ عدو",mPlay:"العب ٣ ماتشات",mTime:"أعيش ٣ دقايق في ماتش واحدة",
@@ -3839,7 +3844,11 @@ var TX={
   mTitle:"Today's missions",mHint:"They reset every day at midnight",
   claim:"Claim",claimed:"Claimed",coins:"Coins",done:"Done",
   errPay:"Could not add the coins right now, try again",
-  starNote:"Coins are locked right now, you got ⭐",uidCopied:"Copied ✓",
+  starNote:"Coins are locked right now, you got ⭐",
+  milTitle:"A million coins",milBtn:"🔒 Claim the million",milLeft:"Left",milYears:"years",milYear1:"years",milDays:"days",milDay2:"days",
+  milTap1:"Not yet, champ 😄",milTap2:"The million is reserved for friends, wait a few years",milTap3:"Electricity is pricey, coins are pricier",
+  milTap4:"Try again in 10 years and I promise to think about it",milTap5:"Patience is the key to the million",milTap6:"If a million were easy it would be called a thousand",
+  milHint:"It drops one second for every second you play",uidCopied:"Copied ✓",
   starTitle:"Reward stars",starHint:"Stars come from missions and the box, and unlock exclusive skins that are not in the shop",
   selected:"Selected",equip:"Equip",star:"stars",
   mKill:"Kill 20 enemies",mPlay:"Play 3 matches",mTime:"Survive 3 minutes in one match",
@@ -3866,7 +3875,7 @@ function T(k){var d=TX[lang]||TX.en;return d[k]||TX.en[k]||k;}
 
 /* ---------- الحالة ---------- */
 var SK='molkcraft_x';
-var S={day:'',kills:0,matches:0,maxT:0,bestRound:0,paid:0,claimed:{},boxDay:'',invBy:'',upd:0,stars:0,friends:[]};
+var S={day:'',kills:0,matches:0,maxT:0,bestRound:0,paid:0,claimed:{},boxDay:'',invBy:'',upd:0,stars:0,friends:[],playSec:0};
 try{var raw=localStorage.getItem(SK);if(raw){var o=JSON.parse(raw)||{};for(var k in S){if(o[k]!==undefined)S[k]=o[k];}if(o.lastPrize)S.lastPrize=o.lastPrize;}}catch(e){}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function rollDay(){
@@ -3882,7 +3891,7 @@ function saveX(push){S.upd=Date.now();try{localStorage.setItem(SK,JSON.stringify
 function pushX(){
   if(!(typeof fbOn!=='undefined'&&fbOn)||!fbUser||!fbDb)return;
   try{
-    var x={day:S.day,kills:S.kills,matches:S.matches,maxT:S.maxT,bestRound:S.bestRound,paid:S.paid,claimed:S.claimed,boxDay:S.boxDay,invBy:S.invBy,upd:S.upd,stars:S.stars||0,friends:S.friends||[]};
+    var x={day:S.day,kills:S.kills,matches:S.matches,maxT:S.maxT,bestRound:S.bestRound,paid:S.paid,claimed:S.claimed,boxDay:S.boxDay,invBy:S.invBy,upd:S.upd,stars:S.stars||0,friends:S.friends||[],playSec:S.playSec||0};
     fbDb.collection('users').doc(fbUser.uid).set({x:x},{merge:true}).catch(function(){});
   }catch(e){}
 }
@@ -3895,7 +3904,7 @@ function pullX(){
       var srvDay=x.day||'', srvUpd=x.upd||0;
       if(srvDay===today()&&srvUpd>(S.upd||0)){
         S.day=srvDay;S.kills=x.kills||0;S.matches=x.matches||0;S.maxT=x.maxT||0;
-        S.bestRound=x.bestRound||0;S.paid=x.paid||0;S.stars=x.stars||0;
+        S.bestRound=x.bestRound||0;S.paid=x.paid||0;S.stars=x.stars||0;S.playSec=x.playSec||0;
         if(Array.isArray(x.friends))S.friends=x.friends;
         S.claimed=x.claimed||{};S.boxDay=x.boxDay||'';S.invBy=x.invBy||'';S.upd=srvUpd;
         try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
@@ -3968,6 +3977,7 @@ var CSS=''
 +'.kcxsk .st{font-size:11px;font-weight:700;color:#9fb6c8}'
 +'.kcxsk.on{border-color:#2fbf71;background:rgba(47,191,113,.16)}'
 +'.kcxsk.poor .st{color:#e08b7a}'
++'.pcoins.big{font-size:15px!important;letter-spacing:0!important}'
 +'.kcx1{display:none!important}'
 +'@media (max-height:430px){#kcxRow{display:none!important}.kcx1{display:block!important}}'
 +'.kcxcoins{font-size:14px;font-weight:900;color:#ffe08a;background:rgba(255,224,138,.12);'
@@ -4094,7 +4104,7 @@ function missionReady(){try{return window.__kcxMissionReady?window.__kcxMissionR
 function boxReady(){try{return !!(FEAT.g&&S.boxDay!==today());}catch(e){return false;}}
 
 /* ---------- متابعة اللعب ---------- */
-var lastK=0,lastState='menu',tickT=0;
+var lastK=0,lastState='menu',tickT=0,lastE=0;
 function tick(){
   try{
     rollDay();
@@ -4105,7 +4115,9 @@ function tick(){
     if(typeof state!=='undefined'&&typeof elapsed==='number'&&state==='playing'){
       var e=Math.floor(elapsed);
       if(e>S.maxT&&e<3600){S.maxT=e;saveX();}
-    }
+      if(elapsed>lastE){S.playSec=(S.playSec||0)+(elapsed-lastE);saveX();}
+      lastE=elapsed;
+    }else{lastE=0;}
     if(typeof state!=='undefined'&&lastState!=='over'&&state==='over'){
       S.matches++;saveX();pushBoard();
     }
@@ -4487,7 +4499,53 @@ window.__kcxBox=function(bd){
   c.appendChild(b);
   bd.appendChild(c);
   if(opened()){var last=K.S.lastPrize;if(last)showPrize(zone,last);}
+  million(bd);
 };
+
+/* ---------- مليون كوينز (نكتة، مش بيدفع حاجة) ---------- */
+var TEN=315576000;   /* ١٠ سنين بالثواني */
+var milT=0;
+function fmtLeft(rem){
+  var y=Math.floor(rem/31536000);
+  var d=Math.floor((rem%31536000)/86400);
+  var h=Math.floor((rem%86400)/3600);
+  var mi=Math.floor((rem%3600)/60);
+  var se=Math.floor(rem%60);
+  function p2(n){return (n<10?'0':'')+n;}
+  var yl=(y>=3&&y<=10)?K.T('milYears'):K.T('milYear1');
+  var dpart=(d===2)?K.T('milDay2'):(d+' '+K.T('milDays'));
+  return y+' '+yl+' · '+dpart+' · '+p2(h)+':'+p2(mi)+':'+p2(se);
+}
+function million(bd){
+  var c=document.createElement('div');c.className='kcxcard';
+  c.style.opacity='.95';
+  var r=document.createElement('div');r.className='kcxrow';
+  var nm=document.createElement('div');nm.className='kcxname';nm.textContent='🪙 '+K.T('milTitle');
+  var b=document.createElement('button');b.className='kcxbtn ghost';
+  b.textContent=K.T('milBtn');
+  var jokes=['milTap1','milTap2','milTap3','milTap4','milTap5','milTap6'];
+  var ji=0;
+  b.onclick=function(){
+    SFX.click();
+    if(window.__KCX_NOTE)window.__KCX_NOTE(K.T(jokes[ji%jokes.length]));
+    ji++;
+  };
+  r.appendChild(nm);r.appendChild(b);
+  c.appendChild(r);
+  var left=document.createElement('div');left.className='kcxsub';left.id='kcxMilLeft';
+  left.textContent=K.T('milLeft')+' '+fmtLeft(Math.max(0,TEN-(K.S.playSec||0)));
+  c.appendChild(left);
+  var hint=document.createElement('div');hint.className='kcxnote';hint.style.textAlign='start';hint.style.fontSize='11px';
+  hint.textContent=K.T('milHint');
+  c.appendChild(hint);
+  bd.appendChild(c);
+  if(milT)clearInterval(milT);
+  milT=setInterval(function(){
+    var e=document.getElementById('kcxMilLeft');
+    if(!e){clearInterval(milT);milT=0;return;}
+    e.textContent=K.T('milLeft')+' '+fmtLeft(Math.max(0,TEN-(K.S.playSec||0)));
+  },1000);
+}
 function showPrize(zone,p){
   K.S.lastPrize=p;K.save();
   zone.textContent='';
