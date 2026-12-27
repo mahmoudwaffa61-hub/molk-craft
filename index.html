@@ -3792,7 +3792,7 @@ menuAnimStart();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
 <script>
-window.__KCX_FEAT={m:1,g:1,l:0,i:0,w:0,stars:1};
+window.__KCX_FEAT={m:1,g:1,l:1,i:0,w:1,stars:2,personal:1};
 /* ==========================================================================
    KING CRAFT · إضافات (مكافآت، مهام، لوحة، صندوق، دعوة، سلاح الأسبوع)
    Copyright (c) 2026 A_Craft — same licence as the rest of the game.
@@ -3813,10 +3813,17 @@ var TX={
   starTitle:"نجوم المكافآت",starHint:"النجوم بتتجمع من المهام والصندوق، وتفتح بيها سكنات حصرية مش في المحل",
   selected:"مختار",equip:"اختار",star:"نجمة",
   mKill:"اقتل ٢٠ عدو",mPlay:"العب ٣ ماتشات",mTime:"أعيش ٣ دقايق في ماتش واحدة",
+  mk1:"اقتل ٥ أعداء",mk2:"اقتل ٢٠ عدو",mk3:"اقتل ٥٠ عدو",
+  mp1:"العب ماتش واحدة",mp2:"العب ٣ ماتشات",mp3:"العب ٥ ماتشات",
+  mt1:"أعيش دقيقة في ماتش",mt2:"أعيش ٣ دقايق في ماتش",
+  mb1:"اقتل ٥ في ماتش واحدة",mb2:"اقتل ١٠ في ماتش واحدة",
+  mDone:"مهمة خلصت",
   progress:"النتيجة",of:"من",
   gTitle:"صندوق اليوم",gHint:"صندوق مجاني كل يوم — سكن أو سلاح أو كوينز",
   gOpen:"افتح الصندوق",gDone:"تعالى بكرة",gGot:"مبروك!",gWon:"خدت",
   lTitle:"أفضل ١٠ لاعبين",lYou:"انت",lEmpty:"مفيش نتائج لسه",
+  pTitle:"سجلك",pBest:"أحسن ماتش",pAll:"إجمالي القتلات",pToday:"أحسن ماتش النهاردة",
+  pHint:"لوحة أفضل ١٠ بين اللاعبين محتاجة تفعيل من صاحب اللعبة",
   lNeed:"لوحة أفضل ١٠ بتحتاج تسجيل دخول",lWait:"بنجيب النتايج…",lOff:"اللوحة مش متاحة دلوقتي",
   lKills:"قتلة",
   iTitle:"دعوة صديق",iYour:"كودك",iCopy:"انسخ",iCopied:"اتنسخ",
@@ -3834,10 +3841,17 @@ var TX={
   starTitle:"Reward stars",starHint:"Stars come from missions and the box, and unlock exclusive skins that are not in the shop",
   selected:"Selected",equip:"Equip",star:"stars",
   mKill:"Kill 20 enemies",mPlay:"Play 3 matches",mTime:"Survive 3 minutes in one match",
+  mk1:"Kill 5 enemies",mk2:"Kill 20 enemies",mk3:"Kill 50 enemies",
+  mp1:"Play one match",mp2:"Play 3 matches",mp3:"Play 5 matches",
+  mt1:"Survive a minute in a match",mt2:"Survive 3 minutes in a match",
+  mb1:"Kill 5 in one match",mb2:"Kill 10 in one match",
+  mDone:"missions done",
   progress:"Progress",of:"of",
   gTitle:"Today's box",gHint:"One free box every day — a skin, a weapon or coins",
   gOpen:"Open the box",gDone:"Come back tomorrow",gGot:"Nice!",gWon:"You got",
   lTitle:"Top 10 players",lYou:"You",lEmpty:"No results yet",
+  pTitle:"Your record",pBest:"Best match",pAll:"Total kills",pToday:"Best match today",
+  pHint:"The global top 10 needs the owner to switch it on",
   lNeed:"The top 10 needs you signed in",lWait:"Loading…",lOff:"The board is not available right now",
   lKills:"kills",
   iTitle:"Invite a friend",iYour:"Your code",iCopy:"Copy",iCopied:"Copied",
@@ -3850,12 +3864,12 @@ function T(k){var d=TX[lang]||TX.en;return d[k]||TX.en[k]||k;}
 
 /* ---------- الحالة ---------- */
 var SK='molkcraft_x';
-var S={day:'',kills:0,matches:0,maxT:0,claimed:{},boxDay:'',invBy:'',upd:0};
+var S={day:'',kills:0,matches:0,maxT:0,bestRound:0,paid:0,claimed:{},boxDay:'',invBy:'',upd:0,stars:0,friends:[]};
 try{var raw=localStorage.getItem(SK);if(raw){var o=JSON.parse(raw)||{};for(var k in S){if(o[k]!==undefined)S[k]=o[k];}if(o.lastPrize)S.lastPrize=o.lastPrize;}}catch(e){}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function rollDay(){
   if(S.day===today())return false;
-  S.day=today();S.kills=0;S.matches=0;S.maxT=0;S.claimed={};return true;
+  S.day=today();S.kills=0;S.matches=0;S.maxT=0;S.bestRound=0;S.paid=0;S.claimed={};return true;
 }
 rollDay();
 var pushT=0;
@@ -3866,7 +3880,7 @@ function saveX(push){S.upd=Date.now();try{localStorage.setItem(SK,JSON.stringify
 function pushX(){
   if(!(typeof fbOn!=='undefined'&&fbOn)||!fbUser||!fbDb)return;
   try{
-    var x={day:S.day,kills:S.kills,matches:S.matches,maxT:S.maxT,claimed:S.claimed,boxDay:S.boxDay,invBy:S.invBy,upd:S.upd};
+    var x={day:S.day,kills:S.kills,matches:S.matches,maxT:S.maxT,bestRound:S.bestRound,paid:S.paid,claimed:S.claimed,boxDay:S.boxDay,invBy:S.invBy,upd:S.upd,stars:S.stars||0,friends:S.friends||[]};
     fbDb.collection('users').doc(fbUser.uid).set({x:x},{merge:true}).catch(function(){});
   }catch(e){}
 }
@@ -3879,6 +3893,8 @@ function pullX(){
       var srvDay=x.day||'', srvUpd=x.upd||0;
       if(srvDay===today()&&srvUpd>(S.upd||0)){
         S.day=srvDay;S.kills=x.kills||0;S.matches=x.matches||0;S.maxT=x.maxT||0;
+        S.bestRound=x.bestRound||0;S.paid=x.paid||0;S.stars=x.stars||0;
+        if(Array.isArray(x.friends))S.friends=x.friends;
         S.claimed=x.claimed||{};S.boxDay=x.boxDay||'';S.invBy=x.invBy||'';S.upd=srvUpd;
         try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
         renderPanel();
@@ -4081,7 +4097,7 @@ function tick(){
   try{
     rollDay();
     if(typeof kills==='number'){
-      if(kills>lastK){S.kills+=(kills-lastK);saveX();}
+      if(kills>lastK){S.kills+=(kills-lastK);if(kills>(S.bestRound||0))S.bestRound=kills;saveX();}
       lastK=kills;
     }
     if(typeof state!=='undefined'&&typeof elapsed==='number'&&state==='playing'){
@@ -4153,66 +4169,188 @@ window.__KCX_T=T;
 window.__KCX_STATE=S;
 })();
 
-/* ---------- ١ · المهام اليومية ---------- */
+/* ---------- ١ · المهام اليومية (١٠ مهام، ٩ كوينز في اليوم كحد أقصى) ---------- */
 (function(){
 var K=window.KCX;
+var GOAL=9;          /* أقصى كوينز في اليوم */
 var MISSIONS=[
- {id:'k20', goal:20,  rew:50, str:8,  key:'mKill', em:'💀', sec:false},
- {id:'p3',  goal:3,   rew:40, str:6,  key:'mPlay', em:'🎮', sec:false},
- {id:'t180',goal:180, rew:70, str:10, key:'mTime', em:'⏱️', sec:true}
+ {id:'k5',   type:'kills',  goal:5,   key:'mk1', em:'💀'},
+ {id:'k20',  type:'kills',  goal:20,  key:'mk2', em:'💀'},
+ {id:'k50',  type:'kills',  goal:50,  key:'mk3', em:'💀'},
+ {id:'p1',   type:'matches',goal:1,   key:'mp1', em:'🎮'},
+ {id:'p3',   type:'matches',goal:3,   key:'mp2', em:'🎮'},
+ {id:'p5',   type:'matches',goal:5,   key:'mp3', em:'🎮'},
+ {id:'t60',  type:'time',   goal:60,  key:'mt1', em:'⏱️', sec:true},
+ {id:'t180', type:'time',   goal:180, key:'mt2', em:'⏱️', sec:true},
+ {id:'b5',   type:'round',  goal:5,   key:'mb1', em:'🔥'},
+ {id:'b10',  type:'round',  goal:10,  key:'mb2', em:'🔥'}
 ];
-function prog(id){var S=K.S;
-  if(id==='k20')return Math.min(S.kills,20);
-  if(id==='p3')return Math.min(S.matches,3);
-  return Math.min(S.maxT,180);}
-function anyReady(){
-  for(var i=0;i<MISSIONS.length;i++){var m=MISSIONS[i];
-    if(!K.S.claimed[m.id]&&prog(m.id)>=m.goal)return true;}
-  return false;
+function val(type){
+  var S=K.S;
+  if(type==='kills')return S.kills||0;
+  if(type==='matches')return S.matches||0;
+  if(type==='time')return S.maxT||0;
+  return S.bestRound||0;
 }
-window.__kcxMissionReady=anyReady;
+function prog(m){return Math.min(val(m.type),m.goal);}
+function doneCount(){var n=0;for(var i=0;i<MISSIONS.length;i++)if(prog(MISSIONS[i])>=MISSIONS[i].goal)n++;return n;}
+function earned(){return Math.floor(doneCount()*GOAL/MISSIONS.length);}
+function paid(){return K.S.paid||0;}
+function due(){return Math.max(0,earned()-paid());}
+window.__kcxMissionReady=function(){return due()>0;};
+
 window.__kcxMissions=function(bd){
   var S=K.S;
-  var wrap=document.createElement('div');
-  wrap.className='kcxcard';
+  var head=document.createElement('div');head.className='kcxcard';
   var t1=document.createElement('div');t1.className='kcxname';t1.textContent=K.T('mTitle');
-  wrap.appendChild(t1);
+  head.appendChild(t1);
+  var n=doneCount();
+  var sub=document.createElement('div');sub.className='kcxsub';
+  sub.textContent=n+' / '+MISSIONS.length+' · '+K.T('mDone');
+  head.appendChild(sub);
+  var bar=document.createElement('div');bar.className='kcxbar';
+  var fill=document.createElement('i');fill.style.width=Math.round(100*n/MISSIONS.length)+'%';
+  bar.appendChild(fill);head.appendChild(bar);
+  var rew=document.createElement('div');rew.className='kcxrow';
+  var lab=document.createElement('div');lab.className='kcxname';
+  lab.textContent=paid()+' / '+GOAL+' '+(K.starMode()?'⭐':K.T('coins'));
+  var b=document.createElement('button');b.className='kcxbtn';
+  var d=due();
+  b.textContent=d>0?(K.T('claim')+' +'+d):(paid()>=GOAL?K.T('claimed'):K.T('claim'));
+  b.disabled=d<=0;
+  b.onclick=function(){
+    var S2=K.S, dd=Math.max(0,Math.floor(doneCount()*GOAL/MISSIONS.length)-(S2.paid||0));
+    if(dd<=0)return;
+    SFX.click();
+    S2.paid=(S2.paid||0)+dd;K.save();
+    b.disabled=true;b.textContent=K.T('claimed');
+    var pay=K.starMode()?K.addStars:K.pay;
+    pay(dd,function(ok,kind){
+      if(!ok){S2.paid=(S2.paid||0)-dd;K.save();b.disabled=false;b.textContent=K.T('claim')+' +'+dd;if(window.__KCX_NOTE)window.__KCX_NOTE(K.T('errPay'));return;}
+      if(kind==='stars'&&window.__KCX_NOTE)window.__KCX_NOTE(K.T('starNote')+' '+dd);
+      if(SFX.pickup)SFX.pickup();K.render();
+    });
+  };
+  rew.appendChild(lab);rew.appendChild(b);head.appendChild(rew);
   var hint=document.createElement('div');hint.className='kcxnote';hint.style.textAlign='start';
-  hint.textContent=K.T('mHint');wrap.appendChild(hint);
-  bd.appendChild(wrap);
+  hint.textContent=K.T('mHint');head.appendChild(hint);
+  bd.appendChild(head);
 
   MISSIONS.forEach(function(m){
-    var p=prog(m.id), done=p>=m.goal, got=!!S.claimed[m.id];
+    var p=prog(m), done=p>=m.goal;
     var c=document.createElement('div');c.className='kcxcard';
+    c.style.padding='9px 12px';
     var r1=document.createElement('div');r1.className='kcxrow';
-    var em=document.createElement('div');em.style.fontSize='22px';em.textContent=m.em;
-    var nm=document.createElement('div');nm.className='kcxname';nm.textContent=K.T(m.key);
-    var b=document.createElement('button');b.className='kcxbtn';
-    b.textContent=got?K.T('claimed'):K.T('claim');
-    b.disabled=got||!done;
-    b.onclick=function(){
-      var S2=K.S;
-      if(S2.claimed[m.id])return;
-      if(prog(m.id)<m.goal)return;
-      SFX.click();
-      S2.claimed[m.id]=1;K.save();
-      b.disabled=true;b.textContent=K.T('claimed');
-      var pay=K.starMode()?K.addStars:K.pay;
-      pay(K.starMode()?m.str:m.rew,function(ok,kind){
-        if(!ok){delete S2.claimed[m.id];K.save();b.disabled=false;b.textContent=K.T('claim');if(window.__KCX_NOTE)window.__KCX_NOTE(K.T('errPay'));}
-        else{if(SFX.pickup)SFX.pickup();if(kind==='stars'&&window.__KCX_NOTE)window.__KCX_NOTE(K.T('starNote')+' '+(K.starMode()?m.str:m.rew));K.render();}
-      });
-    };
-    r1.appendChild(em);r1.appendChild(nm);r1.appendChild(b);
+    var em=document.createElement('div');em.style.fontSize='18px';em.textContent=done?'✅':m.em;
+    var nm=document.createElement('div');nm.className='kcxname';nm.style.fontSize='13.5px';
+    nm.textContent=K.T(m.key);
+    var st=document.createElement('div');st.className='kcxsub';st.style.minWidth='52px';st.style.textAlign='end';
+    st.textContent=p+(m.sec?' ث':'')+' / '+m.goal;
+    r1.appendChild(em);r1.appendChild(nm);r1.appendChild(st);
     c.appendChild(r1);
-    var bar=document.createElement('div');bar.className='kcxbar';
-    var fill=document.createElement('i');fill.style.width=Math.round(100*p/m.goal)+'%';
-    bar.appendChild(fill);c.appendChild(bar);
-    var sub=document.createElement('div');sub.className='kcxsub';
-    sub.textContent=p+' / '+m.goal+(m.sec?' ث':'')+' · +'+(K.starMode()?('⭐ '+m.str):(m.rew+' '+K.T('coins')));
-    c.appendChild(sub);
+    var bar2=document.createElement('div');bar2.className='kcxbar';bar2.style.height='6px';
+    var f2=document.createElement('i');f2.style.width=Math.round(100*p/m.goal)+'%';
+    bar2.appendChild(f2);c.appendChild(bar2);
     bd.appendChild(c);
   });
+};
+})();
+
+/* ---------- ٢ · لوحة أفضل ١٠ ---------- */
+(function(){
+var K=window.KCX;
+var cache=null, loading=false, denied=false;
+function boardCol(){var db=K.db();return db?db.collection('board'):null;}
+
+window.__kcxPushBoard=function(){
+  var col=boardCol();if(!col||!K.isSigned())return;
+  var u=K.user();
+  var kills=(typeof totalKills==='number')?totalKills:0;
+  var bestK=(typeof best==='number')?best:0;
+  try{
+    col.doc(u.uid).set({name:K.name(),kills:kills,best:bestK,at:Date.now()},{merge:true}).catch(function(){});
+  }catch(e){}
+};
+window.__kcxBoardBoot=function(){setTimeout(function(){window.__kcxPushBoard();},1200);};
+
+function personalCard(bd){
+  var mine=(typeof totalKills==='number')?totalKills:0;
+  var bst=(typeof best==='number')?best:0;
+  var c=document.createElement('div');c.className='kcxcard';
+  var t1=document.createElement('div');t1.className='kcxname';t1.textContent=K.T('pTitle');
+  c.appendChild(t1);
+  [['pBest',bst],['pAll',mine],['pToday',(K.S.bestRound||0)]].forEach(function(it){
+    var r=document.createElement('div');r.className='kcxrow';r.style.justifyContent='space-between';
+    var a=document.createElement('div');a.className='kcxname';a.style.fontSize='13.5px';a.style.textAlign='start';a.style.flex='0 0 auto';a.textContent=K.T(it[0]);
+    var b=document.createElement('div');b.className='kcxlbs';b.textContent=it[1];
+    r.appendChild(a);r.appendChild(b);c.appendChild(r);
+  });
+  var n=document.createElement('div');n.className='kcxnote';n.style.textAlign='start';n.style.fontSize='11.5px';
+  n.textContent=K.T('pHint');c.appendChild(n);
+  bd.appendChild(c);
+}
+
+function draw(bd){
+  var box=bd.querySelector('#kcxBoardBox');if(!box)return;
+  box.textContent='';
+  if(!K.isSigned()){
+    var n=document.createElement('div');n.className='kcxnote';n.textContent=K.T('lNeed');
+    box.appendChild(n);return;
+  }
+  if(loading){
+    var w=document.createElement('div');w.className='kcxnote';w.textContent=K.T('lWait');
+    box.appendChild(w);return;
+  }
+  if(denied){
+    var o=document.createElement('div');o.className='kcxnote';o.textContent=K.T('lOff');
+    box.appendChild(o);return;
+  }
+  if(!cache||!cache.length){
+    var e=document.createElement('div');e.className='kcxnote';e.textContent=K.T('lEmpty');
+    box.appendChild(e);return;
+  }
+  var me=K.user()?K.user().uid:'';
+  cache.forEach(function(row,i){
+    var d=document.createElement('div');
+    d.className='kcxlb'+(row.uid===me?' me':'');
+    var r=document.createElement('div');r.className='kcxrank';r.textContent=(i+1);
+    var n=document.createElement('div');n.className='kcxlbn';
+    n.textContent=row.name+(row.uid===me?' ('+K.T('lYou')+')':'');
+    var s=document.createElement('div');s.className='kcxlbs';s.textContent=row.kills+' '+K.T('lKills');
+    d.appendChild(r);d.appendChild(n);d.appendChild(s);
+    box.appendChild(d);
+  });
+}
+window.__kcxLoadBoard=function(){
+  var box=document.getElementById('kcxBoardBox');if(!box)return;
+  if(!K.isSigned()){denied=false;cache=null;draw(box.parentNode);return;}
+  var col=boardCol();if(!col){denied=true;draw(box.parentNode);return;}
+  loading=true;draw(box.parentNode);
+  var bd=box.parentNode;
+  try{
+    col.orderBy('kills','desc').limit(10).get().then(function(q){
+      var rows=[];
+      q.forEach(function(d){var v=d.data()||{};rows.push({uid:d.id,name:v.name||'لاعب',kills:v.kills||0});});
+      cache=rows;loading=false;denied=false;draw(bd);
+    }).catch(function(){loading=false;denied=true;draw(bd);});
+  }catch(e){loading=false;denied=true;draw(bd);}
+};
+window.__kcxBoard=function(bd){
+  if(K.feat&&K.feat.personal){return personalCard(bd);}
+  var head=document.createElement('div');head.className='kcxcard';
+  var t1=document.createElement('div');t1.className='kcxname';t1.textContent=K.T('lTitle');
+  head.appendChild(t1);
+  var mine=(typeof totalKills==='number')?totalKills:0;
+  var bst=(typeof best==='number')?best:0;
+  var sub=document.createElement('div');sub.className='kcxsub';
+  sub.textContent=K.T('lKills')+': '+mine+(bst?' · '+(lang==='ar'?'أحسن ماتش':'best round')+': '+bst:'');
+  head.appendChild(sub);
+  bd.appendChild(head);
+  var box=document.createElement('div');box.id='kcxBoardBox';
+  box.style.display='flex';box.style.flexDirection='column';box.style.gap='6px';
+  bd.appendChild(box);
+  draw(bd);
+  if(!loading)window.__kcxLoadBoard();
 };
 })();
 
@@ -4224,12 +4362,17 @@ function opened(){return K.S.boxDay===K.today();}
 function pickPrize(){
   if(K.starMode()){
     var rew=(window.__kcxRewardPool?window.__kcxRewardPool():[]).filter(function(d){return ownedSkins.indexOf(d.id)<0;});
+    var wp=WEAPONS.filter(function(w){return w.price&&w.price<=300&&ownedWeapons.indexOf(w.id)<0&&!w.wk;});
     var r0=Math.random();
-    if(r0<0.32&&rew.length){
+    if(r0<0.82&&rew.length){
       var pick=rew[Math.floor(Math.random()*rew.length)];
       return {t:'rskin',id:pick.id};
     }
-    return {t:'stars',n:6+Math.floor(Math.random()*10)};
+    if(wp.length){
+      var pw=wp[Math.floor(Math.random()*wp.length)];
+      return {t:'wpn',id:pw.id};
+    }
+    return {t:'stars',n:6};
   }
   var skinsAvail=SKINS.filter(function(s){return s.cost>0&&s.cost<=600&&ownedSkins.indexOf(s.id)<0;});
   var wpnAvail=WEAPONS.filter(function(w){return w.price&&w.price<=700&&ownedWeapons.indexOf(w.id)<0&&!w.wk;});
@@ -4319,6 +4462,83 @@ function showPrize(zone,p){
   d.appendChild(document.createTextNode(K.T('gGot')+' '+K.T('gWon')+': '+prizeName(p)));
   zone.appendChild(d);
 }
+})();
+
+/* ---------- ٥ · سلاح جديد كل أسبوع ---------- */
+(function(){
+var K=window.KCX;
+/* سلاح جديد بينزل كل اسبوع، والقديم بيفضل في المحل.
+   البداية: الاثنين ٢٨ ديسمبر ٢٠٢٦ */
+var EPOCH=Date.UTC(2026,11,28,0,0,0);
+var WEEK=604800000;
+var POOL=[
+ {id:'duskfang', name:'ناب الغروب', nameEn:'Dusk Fang', icon:'🌙', col:'#c7d2fe',
+  dmg:26, spd:980, fire:0.55, life:1.25, pellets:1, spread:0.02, price:900,
+  desc:'طلقة تقيلة بمدى طويل', descEn:'Heavy round, long reach'},
+ {id:'emberclaw', name:'مخلب الجمر', nameEn:'Ember Claw', icon:'🔥', col:'#ff9d5c',
+  dmg:14, spd:700, fire:0.22, life:0.95, pellets:2, spread:0.08, price:980,
+  desc:'طلقتين ورا بعض بسرعة', descEn:'Two rounds, quick'},
+ {id:'shardstorm', name:'عاصفة الشظايا', nameEn:'Shard Storm', icon:'❄️', col:'#bae6fd',
+  dmg:8, spd:820, fire:0.55, life:0.5, pellets:6, spread:0.2, price:1050,
+  desc:'ست شظايا من قريب', descEn:'Six shards up close'},
+ {id:'voidlance', name:'رمح الفراغ', nameEn:'Void Lance', icon:'🌀', col:'#a78bfa',
+  dmg:40, spd:1350, fire:0.9, life:1.35, pellets:1, spread:0.01, pierce:3, price:1200,
+  desc:'بيخترق تلاتة ومداه بعيد', descEn:'Pierces three, long range'},
+ {id:'thunderjaw', name:'فك الرعد', nameEn:'Thunder Jaw', icon:'⚡', col:'#fde047',
+  dmg:32, spd:760, fire:1.0, life:1.2, pellets:1, spread:0.02, splash:100, price:1300,
+  desc:'بتفرقع في وش العدو', descEn:'Bursts on the enemy'},
+ {id:'ghostwire', name:'خيط الشبح', nameEn:'Ghost Wire', icon:'🕸️', col:'#e5e7eb',
+  dmg:18, spd:900, fire:0.35, life:1.1, pellets:1, spread:0.02, chain:2, price:1400,
+  desc:'بتتنقل لعدو تاني', descEn:'Jumps to another enemy'},
+ {id:'sunpike', name:'رمح الشمس', nameEn:'Sun Pike', icon:'☀️', col:'#ffe066', beam:true,
+  dmg:0, spd:0, fire:0.1, life:0, pellets:0, spread:0, dps:88, range:780, cone:0.12, price:1500,
+  desc:'شعاع طويل وقوي', descEn:'Long strong beam'},
+ {id:'kingbreaker', name:'كاسر الملوك', nameEn:'King Breaker', icon:'👑', col:'#ef4444',
+  dmg:60, spd:1200, fire:1.4, life:1.5, pellets:1, spread:0.01, splash:90, pierce:2, price:1800,
+  desc:'أقوى سلاح في السلسلة', descEn:'The strongest of the series'}
+];
+function weekIdx(){var n=Math.floor((Date.now()-EPOCH)/WEEK);return n<0?0:n;}
+function unlockedCount(){return Math.min(weekIdx()+1,POOL.length);}
+function daysLeft(){
+  var left=WEEK-((Date.now()-EPOCH)%WEEK);
+  return Math.max(1,Math.ceil(left/86400000));
+}
+window.__kcxWeapon=function(){
+  var n=unlockedCount();
+  for(var i=0;i<n;i++){
+    var w=POOL[i];
+    var have=WEAPONS.some(function(x){return x.id===w.id;});
+    if(!have){var copy={};for(var k in w)copy[k]=w[k];copy.wk=i+1;WEAPONS.push(copy);}
+  }
+};
+/* كارت في تاب المهام */
+window.__kcxWeaponCard=function(bd){
+  var n=unlockedCount(), w=POOL[n-1];
+  if(!w)return;
+  var c=document.createElement('div');c.className='kcxcard';
+  c.style.borderColor='rgba(255,224,138,.45)';
+  c.style.background='rgba(255,224,138,.08)';
+  var top=document.createElement('div');top.className='kcxrow';
+  var ic=document.createElement('div');ic.style.fontSize='26px';ic.textContent=w.icon;
+  var box=document.createElement('div');box.style.flex='1';
+  var tag=document.createElement('div');tag.className='kcxsub';tag.textContent=K.T('wNew');
+  var nm=document.createElement('div');nm.className='kcxname';
+  nm.textContent=(lang==='ar')?(w.name||w.nameEn):(w.nameEn||w.name);
+  box.appendChild(tag);box.appendChild(nm);
+  top.appendChild(ic);top.appendChild(box);
+  c.appendChild(top);
+  var s=document.createElement('div');s.className='kcxsub';
+  s.textContent=(lang==='ar')?(w.desc||''):(w.descEn||'');
+  c.appendChild(s);
+  var dl=document.createElement('div');dl.className='kcxsub';
+  dl.textContent=K.T('wDays')+' '+daysLeft()+(lang==='ar'?' يوم':' days');
+  c.appendChild(dl);
+  var go=document.createElement('button');go.className='kcxbtn ghost';
+  go.textContent=K.T('wShop');
+  go.onclick=function(){SFX.click();K.close();setTimeout(function(){if(window.openWeapons)openWeapons();},60);};
+  c.appendChild(go);
+  bd.appendChild(c);
+};
 })();
 
 /* ---------- ٦ · نجوم المكافآت وسكنات حصرية (بتشتغل من غير كوينز) ---------- */
