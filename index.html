@@ -3791,5 +3791,628 @@ menuAnimStart();
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
+<script>
+window.__KCX_FEAT={m:1,g:1,l:0,i:0,w:0,stars:1};
+/* ==========================================================================
+   KING CRAFT · إضافات (مكافآت، مهام، لوحة، صندوق، دعوة، سلاح الأسبوع)
+   Copyright (c) 2026 A_Craft — same licence as the rest of the game.
+   This block only adds to the game; it never edits the code above it.
+   ========================================================================== */
+(function(){
+if(window.__KCX)return; window.__KCX=1;
+var D=function(i){return document.getElementById(i);};
+
+/* ---------- النصوص ---------- */
+var TX={
+ ar:{title:"المكافآت",mBtn:"مهام",gBtn:"هدية",lBtn:"أفضل ١٠",iBtn:"دعوة",
+  tabM:"المهام",tabG:"الهدية",tabL:"أفضل ١٠",tabI:"دعوة صديق",
+  mTitle:"مهام اليوم",mHint:"بتتجدد كل يوم الساعة ١٢ بالليل",
+  claim:"استلم",claimed:"تم الاستلام",coins:"كوينز",done:"خلصت",
+  errPay:"مش قادر أضيف الكوينز دلوقتي، جرّب تاني",
+  starNote:"الكوينز مقفولة دلوقتي، خدت ⭐",
+  starTitle:"نجوم المكافآت",starHint:"النجوم بتتجمع من المهام والصندوق، وتفتح بيها سكنات حصرية مش في المحل",
+  selected:"مختار",equip:"اختار",star:"نجمة",
+  mKill:"اقتل ٢٠ عدو",mPlay:"العب ٣ ماتشات",mTime:"أعيش ٣ دقايق في ماتش واحدة",
+  progress:"النتيجة",of:"من",
+  gTitle:"صندوق اليوم",gHint:"صندوق مجاني كل يوم — سكن أو سلاح أو كوينز",
+  gOpen:"افتح الصندوق",gDone:"تعالى بكرة",gGot:"مبروك!",gWon:"خدت",
+  lTitle:"أفضل ١٠ لاعبين",lYou:"انت",lEmpty:"مفيش نتائج لسه",
+  lNeed:"لوحة أفضل ١٠ بتحتاج تسجيل دخول",lWait:"بنجيب النتايج…",lOff:"اللوحة مش متاحة دلوقتي",
+  lKills:"قتلة",
+  iTitle:"دعوة صديق",iYour:"كودك",iCopy:"انسخ",iCopied:"اتنسخ",
+  iEnter:"اكتب كود صاحبك",iGo:"تفعيل",iGot:"تم! خدت ٢٠٠ كوينز",
+  iUsed:"انت فعّلت كود قبل كده",iBad:"الكود غلط",iSelf:"ده كودك انت",
+  iHint:"ابعت كودك لصاحبك، ولما يكتبه هياخد ٢٠٠ كوينز",iNeed:"الدعوة بتحتاج تسجيل دخول",
+  iOff:"الدعوة مش متاحة دلوقتي",
+  wTitle:"سلاح الأسبوع",wNew:"جديد الأسبوع",wShop:"تلاقيه في محل الأسلحة",wDays:"باقي"},
+ en:{title:"Rewards",mBtn:"Missions",gBtn:"Gift",lBtn:"Top 10",iBtn:"Invite",
+  tabM:"Missions",tabG:"Gift",tabL:"Top 10",tabI:"Invite a friend",
+  mTitle:"Today's missions",mHint:"They reset every day at midnight",
+  claim:"Claim",claimed:"Claimed",coins:"Coins",done:"Done",
+  errPay:"Could not add the coins right now, try again",
+  starNote:"Coins are locked right now, you got ⭐",
+  starTitle:"Reward stars",starHint:"Stars come from missions and the box, and unlock exclusive skins that are not in the shop",
+  selected:"Selected",equip:"Equip",star:"stars",
+  mKill:"Kill 20 enemies",mPlay:"Play 3 matches",mTime:"Survive 3 minutes in one match",
+  progress:"Progress",of:"of",
+  gTitle:"Today's box",gHint:"One free box every day — a skin, a weapon or coins",
+  gOpen:"Open the box",gDone:"Come back tomorrow",gGot:"Nice!",gWon:"You got",
+  lTitle:"Top 10 players",lYou:"You",lEmpty:"No results yet",
+  lNeed:"The top 10 needs you signed in",lWait:"Loading…",lOff:"The board is not available right now",
+  lKills:"kills",
+  iTitle:"Invite a friend",iYour:"Your code",iCopy:"Copy",iCopied:"Copied",
+  iEnter:"Type your friend's code",iGo:"Activate",iGot:"Done! You got 200 coins",
+  iUsed:"You already used a code",iBad:"Wrong code",iSelf:"That is your own code",
+  iHint:"Send your code to a friend: when they type it, they get 200 coins",
+  iNeed:"Inviting needs you signed in",iOff:"Inviting is not available right now",
+  wTitle:"Weapon of the week",wNew:"New this week",wShop:"Find it in the weapons shop",wDays:"left"}};
+function T(k){var d=TX[lang]||TX.en;return d[k]||TX.en[k]||k;}
+
+/* ---------- الحالة ---------- */
+var SK='molkcraft_x';
+var S={day:'',kills:0,matches:0,maxT:0,claimed:{},boxDay:'',invBy:'',upd:0};
+try{var raw=localStorage.getItem(SK);if(raw){var o=JSON.parse(raw)||{};for(var k in S){if(o[k]!==undefined)S[k]=o[k];}if(o.lastPrize)S.lastPrize=o.lastPrize;}}catch(e){}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function rollDay(){
+  if(S.day===today())return false;
+  S.day=today();S.kills=0;S.matches=0;S.maxT=0;S.claimed={};return true;
+}
+rollDay();
+var pushT=0;
+function saveX(push){S.upd=Date.now();try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
+  if(push===false)return;
+  if(pushT)clearTimeout(pushT);
+  pushT=setTimeout(function(){pushT=0;pushX();},2500);}
+function pushX(){
+  if(!(typeof fbOn!=='undefined'&&fbOn)||!fbUser||!fbDb)return;
+  try{
+    var x={day:S.day,kills:S.kills,matches:S.matches,maxT:S.maxT,claimed:S.claimed,boxDay:S.boxDay,invBy:S.invBy,upd:S.upd};
+    fbDb.collection('users').doc(fbUser.uid).set({x:x},{merge:true}).catch(function(){});
+  }catch(e){}
+}
+function pullX(){
+  if(!(typeof fbOn!=='undefined'&&fbOn)||!fbUser||!fbDb)return;
+  try{
+    fbDb.collection('users').doc(fbUser.uid).get().then(function(sn){
+      var x=sn.exists?(sn.data()||{}).x:null;
+      if(!x||typeof x!=='object'){saveX();return;}
+      var srvDay=x.day||'', srvUpd=x.upd||0;
+      if(srvDay===today()&&srvUpd>(S.upd||0)){
+        S.day=srvDay;S.kills=x.kills||0;S.matches=x.matches||0;S.maxT=x.maxT||0;
+        S.claimed=x.claimed||{};S.boxDay=x.boxDay||'';S.invBy=x.invBy||'';S.upd=srvUpd;
+        try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}
+        renderPanel();
+      }else if(S.upd>srvUpd){saveX();}
+      else if(srvDay&&srvDay!==today()&&srvDay>S.day){S.boxDay=x.boxDay||S.boxDay;saveX();}
+    }).catch(function(){});
+  }catch(e){}
+}
+/* كوينز: على السيرفر لو داخل بحساب، وعلى الجهاز لو بلا حساب */
+function addCoins(n,cb){
+  if(!(typeof fbOn!=='undefined'&&fbOn)||!fbUser||!fbDb){coins+=n;save();refreshShop();cb&&cb(true);return;}
+  var ref=fbDb.collection('users').doc(fbUser.uid);
+  try{
+    fbDb.runTransaction(function(tx){
+      return tx.get(ref).then(function(sn){
+        var cur=sn.exists?(sn.data().balance||0):0;
+        tx.update(ref,{balance:cur+n});
+        return cur+n;
+      });
+    }).then(function(b){coins=b;save();refreshShop();cb&&cb(true);})
+     .catch(function(){cb&&cb(false);});
+  }catch(e){cb&&cb(false);}
+}
+
+function pay(n,cb){
+  addCoins(n,function(ok){
+    if(ok){cb&&cb(true,'coins');return;}
+    if(FEAT.stars&&window.__kcxAddStars){window.__kcxAddStars(n,function(){cb&&cb(true,'stars');});return;}
+    cb&&cb(false,'');
+  });
+}
+
+/* ---------- شكل اللوحة ---------- */
+var CSS=''
++'.kcxtabs{display:flex;gap:8px;width:min(340px,92vw);margin:2px 0 6px}'
++'.kcxtab{flex:1;padding:9px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.12);'
++'background:rgba(255,255,255,.06);color:#cfe0ef;font:inherit;font-size:13px;font-weight:800;cursor:pointer}'
++'.kcxtab.on{background:rgba(47,191,113,.18);border-color:#2fbf71;color:#8ff0c4}'
++'#kcx{justify-content:flex-start;padding-top:56px;padding-bottom:22px;overflow-y:auto}'
++'#kcx .xbtn{position:fixed}'
++'.kcxbody{width:min(340px,92vw);display:flex;flex-direction:column;gap:10px}'
++'.kcxcard{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px 13px;display:flex;flex-direction:column;gap:8px}'
++'.kcxrow{display:flex;align-items:center;gap:10px}'
++'.kcxname{flex:1;font-size:14.5px;font-weight:800;color:#eaf2f9;line-height:1.35}'
++'.kcxsub{font-size:12px;color:#9fb6c8;font-weight:700}'
++'.kcxbar{height:8px;border-radius:99px;background:rgba(8,14,20,.85);overflow:hidden}'
++'.kcxbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2fbf71,#7cf3b8);transition:width .35s}'
++'.kcxbtn{padding:9px 12px;border:0;border-radius:12px;font:inherit;font-size:13px;font-weight:900;'
++'background:linear-gradient(180deg,#39d67f,#22a45c);color:#04140c;cursor:pointer;white-space:nowrap}'
++'.kcxbtn:disabled{background:rgba(255,255,255,.09);color:#7d90a2;cursor:default}'
++'.kcxbtn.ghost{background:rgba(255,255,255,.08);color:#dbe6f0;border:1px solid rgba(255,255,255,.14)}'
++'.kcxnote{font-size:12.5px;color:#9fb6c8;line-height:1.7;text-align:center}'
++'.kcxbig{font-size:26px;font-weight:900;letter-spacing:3px;color:#7cf3b8;text-align:center;direction:ltr}'
++'.kcxprize{text-align:center;font-size:15px;font-weight:900;color:#ffe08a;line-height:1.7}'
++'.kcxprize .em{display:block;font-size:44px;line-height:1.2}'
++'.kcxlb{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:13px;background:rgba(255,255,255,.045)}'
++'.kcxlb.me{background:rgba(47,191,113,.16);border:1px solid rgba(47,191,113,.45)}'
++'.kcxrank{width:26px;text-align:center;font-weight:900;color:#8fa8bd;font-size:14px}'
++'.kcxlb.me .kcxrank{color:#8ff0c4}'
++'.kcxlbn{flex:1;font-size:14px;font-weight:800;color:#eaf2f9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
++'.kcxlbs{font-size:13px;font-weight:900;color:#ffe08a;white-space:nowrap}'
++'#kcxin{width:100%;text-align:center;font-size:19px;letter-spacing:4px;padding:11px;border-radius:12px;'
++'border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#eafff7;font-family:inherit;outline:none;direction:ltr}'
++'.kcxgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}'
++'.kcxsk{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;'
++'border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#eaf2f9;font:inherit;cursor:pointer}'
++'.kcxsk canvas.pv{display:block;position:static;inset:auto;width:64px;height:64px;background:transparent}'
++'.kcxsk .nm{font-size:11.5px;font-weight:800;text-align:center;line-height:1.2}'
++'.kcxsk .st{font-size:11px;font-weight:700;color:#9fb6c8}'
++'.kcxsk.on{border-color:#2fbf71;background:rgba(47,191,113,.16)}'
++'.kcxsk.poor .st{color:#e08b7a}'
++'.kcx1{display:none!important}'
++'@media (max-height:430px){#kcxRow{display:none!important}.kcx1{display:block!important}}'
++'.kcxcoins{font-size:14px;font-weight:900;color:#ffe08a;background:rgba(255,224,138,.12);'
++'border:1px solid rgba(255,224,138,.35);border-radius:99px;padding:4px 12px;margin-bottom:2px;direction:ltr}'
++'#menu .kcxnew{position:relative}'
++'#menu .kcxdot{position:absolute;top:4px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;'
++'background:#ff5d5d;box-shadow:0 0 8px rgba(255,93,93,.9)}';
+var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+
+function loadBoard(){if(window.__kcxLoadBoard)try{window.__kcxLoadBoard();}catch(e){}}
+
+/* ---------- اللوحة ---------- */
+var FEAT=window.__KCX_FEAT||{m:1,g:1,l:1,i:1,w:1,stars:0};
+if(FEAT.stars===2){FEAT.stars=1;FEAT.starsMode=1;}else if(FEAT.stars===1){FEAT.starsMode=0;}
+var tab='m';
+function tabsList(){
+  var a=[];
+  if(FEAT.m)a.push(['m',T('tabM')]);
+  if(FEAT.g)a.push(['g',T('tabG')]);
+  if(FEAT.l)a.push(['l',T('tabL')]);
+  if(FEAT.i)a.push(['i',T('tabI')]);
+  return a;
+}
+function buildPanel(){
+  if(D('kcx'))return;
+  var d=document.createElement('div');
+  d.className='screen hide';d.id='kcx';
+  d.innerHTML='<button class="xbtn" id="kcxX">✕</button>'
+   +'<div class="logo" style="font-size:26px" id="kcxTitle"></div>'
+   +'<div class="kcxcoins" id="kcxCoins"></div>'
+   +'<div class="kcxtabs" id="kcxTabs"></div>'
+   +'<div class="kcxbody" id="kcxBody"></div>';
+  document.body.appendChild(d);
+  D('kcxX').onclick=function(){SFX.click();closePanel();};
+  D('kcxTitle').textContent=T('title');
+  renderPanel();
+}
+function openPanel(which){
+  buildPanel();
+  if(which)tab=which;
+  ['menu','settings','skins','gset','how','redeem','pay','wshop','auth','srv','rights','net'].forEach(function(id){
+    var e=D(id);if(e)e.classList.add('hide');});
+  D('kcx').classList.remove('hide');
+  renderPanel();
+  if(tab==='l')loadBoard();
+}
+function closePanel(){
+  var e=D('kcx');if(e)e.classList.add('hide');
+  var m=D('menu');if(m)m.classList.remove('hide');
+}
+function renderPanel(){
+  var tp=D('kcxTabs'),bd=D('kcxBody');if(!tp||!bd)return;
+  D('kcxTitle').textContent=T('title');
+  var pill=D('kcxCoins');
+  if(pill)pill.textContent='🪙 '+coins;
+  tp.textContent='';
+  tabsList().forEach(function(it){
+    var b=document.createElement('button');
+    b.className='kcxtab'+(tab===it[0]?' on':'');
+    b.textContent=it[1];
+    b.onclick=function(){SFX.click();tab=it[0];renderPanel();if(tab==='l')loadBoard();};
+    tp.appendChild(b);
+  });
+  bd.textContent='';
+  if(tab==='m'&&FEAT.m){
+    if(FEAT.w&&window.__kcxWeaponCard)try{window.__kcxWeaponCard(bd);}catch(e){}
+    if(window.__kcxMissions)window.__kcxMissions(bd);
+    if(FEAT.stars&&window.__kcxStars&&(FEAT.starsMode||(S.stars||0)>0))try{window.__kcxStars(bd);}catch(e){}
+  }
+  if(tab==='g'&&FEAT.g&&window.__kcxBox)window.__kcxBox(bd);
+  if(tab==='l'&&FEAT.l&&window.__kcxBoard)window.__kcxBoard(bd);
+  if(tab==='i'&&FEAT.i&&window.__kcxInvite)window.__kcxInvite(bd);
+}
+
+function note(msg){
+  var bd=D('kcxBody');if(!bd)return;
+  var n=bd.querySelector('.kcxerr');
+  if(!n){n=document.createElement('div');n.className='kcxnote kcxerr';n.style.color='#e08b7a';bd.insertBefore(n,bd.firstChild);}
+  n.textContent=msg||'';
+  if(msg)setTimeout(function(){if(n.parentNode)n.parentNode.removeChild(n);},3500);
+}
+window.__KCX_NOTE=note;
+
+/* ---------- زرار في القائمة ---------- */
+function addMenuRow(){
+  var menu=D('menu');if(!menu||D('kcxRow'))return;
+  /* شاشة قصيرة (موبايل بالعرض): زرار واحد بدل الأربعة */
+  var acc=D('accBtn'), accRow=acc?acc.parentNode:null;
+  if(accRow&&!D('kcxBtnOne')){
+    var one=document.createElement('button');
+    one.className='btn ghost kcx1';one.id='kcxBtnOne';one.textContent=(lang==='ar'?'مكافآت':'Rewards');
+    one.onclick=function(){SFX.click();openPanel('m');};
+    accRow.appendChild(one);
+  }
+  var row=document.createElement('div');
+  row.className='row compact';row.id='kcxRow';
+  var items=[];
+  if(FEAT.m)items.push(['m',T('mBtn')]);
+  if(FEAT.g)items.push(['g',T('gBtn')]);
+  if(FEAT.l)items.push(['l',T('lBtn')]);
+  if(FEAT.i)items.push(['i',T('iBtn')]);
+  items.forEach(function(it){
+    var b=document.createElement('button');
+    b.className='btn ghost';b.id='kcxBtn_'+it[0];b.textContent=it[1];
+    b.onclick=function(){SFX.click();openPanel(it[0]);};
+    row.appendChild(b);
+  });
+  var hint=D('bestLine');
+  if(hint&&hint.parentNode===menu)menu.insertBefore(row,hint);else menu.appendChild(row);
+  refreshDots();
+}
+function refreshDots(){
+  var map={m:FEAT.m&&missionReady(),g:FEAT.g&&boxReady()};
+  ['m','g'].forEach(function(k){
+    var b=D('kcxBtn_'+k);if(!b)return;
+    var on=!!map[k];
+    if(on&&!b.querySelector('.kcxdot')){
+      var dot=document.createElement('i');dot.className='kcxdot';b.appendChild(dot);
+      b.style.position='relative';
+    }else if(!on){var d2=b.querySelector('.kcxdot');if(d2)d2.parentNode.removeChild(d2);}
+  });
+}
+function missionReady(){try{return window.__kcxMissionReady?window.__kcxMissionReady():false;}catch(e){return false;}}
+function boxReady(){try{return !!(FEAT.g&&S.boxDay!==today());}catch(e){return false;}}
+
+/* ---------- متابعة اللعب ---------- */
+var lastK=0,lastState='menu',tickT=0;
+function tick(){
+  try{
+    rollDay();
+    if(typeof kills==='number'){
+      if(kills>lastK){S.kills+=(kills-lastK);saveX();}
+      lastK=kills;
+    }
+    if(typeof state!=='undefined'&&typeof elapsed==='number'&&state==='playing'){
+      var e=Math.floor(elapsed);
+      if(e>S.maxT&&e<3600){S.maxT=e;saveX();}
+    }
+    if(typeof state!=='undefined'&&lastState!=='over'&&state==='over'){
+      S.matches++;saveX();pushBoard();
+    }
+    lastState=state;
+    if(++tickT%8===0)refreshDots();
+  }catch(e){}
+}
+function pushBoard(){
+  if(window.__kcxPushBoard)try{window.__kcxPushBoard();}catch(e){}
+}
+setInterval(tick,400);
+
+/* ---------- تشغيل ---------- */
+function boot(){
+  if(!D('menu'))return setTimeout(boot,300);
+  addMenuRow();
+  if(FEAT.w&&window.__kcxWeapon)try{window.__kcxWeapon();}catch(e){}
+  if(FEAT.stars&&window.__kcxStarsBoot)try{window.__kcxStarsBoot();}catch(e){}
+  pullX();
+  if(window.__kcxBoardBoot)try{window.__kcxBoardBoot();}catch(e){}
+  setTimeout(function(){pushBoard();},3000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+
+/* تحديث النصوص لما اللغة تتغير */
+try{
+  var _al=window.applyLang;
+  if(typeof _al==='function'){
+    window.applyLang=function(){
+      var r=_al.apply(this,arguments);
+      try{
+        if(D('kcxRow')){D('kcxRow').parentNode.removeChild(D('kcxRow'));addMenuRow();}
+        if(D('kcx')&&!D('kcx').classList.contains('hide'))renderPanel();
+      }catch(e){}
+      return r;
+    };
+  }
+}catch(e){}
+
+/* الحساب: اسحب البيانات لما يدخل أو يطلع */
+if(typeof fbOn!=='undefined'&&fbOn&&fbAuth){
+  try{fbAuth.onAuthStateChanged(function(u){setTimeout(function(){if(u)pullX();else renderPanel();},900);});}catch(e){}
+}
+
+/* ---------- واجهة للأجزاء التانية ---------- */
+window.KCX={
+  T:T, S:S, today:today, save:saveX, addCoins:addCoins, pay:pay, render:renderPanel,
+  stars:function(){return S.stars||0;},
+  addStars:function(n,cb){if(window.__kcxAddStars)window.__kcxAddStars(n,cb);else cb&&cb(true);},
+  starMode:function(){return !!FEAT.starsMode;},
+  open:openPanel, close:closePanel, feat:FEAT, D:D,
+  setTab:function(x){tab=x;renderPanel();if(x==='l')loadBoard();},
+  isSigned:function(){return !!(typeof fbOn!=='undefined'&&fbOn&&fbUser);},
+  db:function(){return (typeof fbDb!=='undefined')?fbDb:null;},
+  user:function(){return (typeof fbUser!=='undefined')?fbUser:null;},
+  name:function(){var u=window.KCX.user();if(!u)return 'لاعب';
+    return u.displayName||String(u.email||'').split('@')[0]||'لاعب';}
+};
+window.__KCX_SAVE=function(){saveX();};
+window.__KCX_ADDCOINS=addCoins;
+window.__KCX_RENDER=renderPanel;
+window.__KCX_T=T;
+window.__KCX_STATE=S;
+})();
+
+/* ---------- ١ · المهام اليومية ---------- */
+(function(){
+var K=window.KCX;
+var MISSIONS=[
+ {id:'k20', goal:20,  rew:50, str:8,  key:'mKill', em:'💀', sec:false},
+ {id:'p3',  goal:3,   rew:40, str:6,  key:'mPlay', em:'🎮', sec:false},
+ {id:'t180',goal:180, rew:70, str:10, key:'mTime', em:'⏱️', sec:true}
+];
+function prog(id){var S=K.S;
+  if(id==='k20')return Math.min(S.kills,20);
+  if(id==='p3')return Math.min(S.matches,3);
+  return Math.min(S.maxT,180);}
+function anyReady(){
+  for(var i=0;i<MISSIONS.length;i++){var m=MISSIONS[i];
+    if(!K.S.claimed[m.id]&&prog(m.id)>=m.goal)return true;}
+  return false;
+}
+window.__kcxMissionReady=anyReady;
+window.__kcxMissions=function(bd){
+  var S=K.S;
+  var wrap=document.createElement('div');
+  wrap.className='kcxcard';
+  var t1=document.createElement('div');t1.className='kcxname';t1.textContent=K.T('mTitle');
+  wrap.appendChild(t1);
+  var hint=document.createElement('div');hint.className='kcxnote';hint.style.textAlign='start';
+  hint.textContent=K.T('mHint');wrap.appendChild(hint);
+  bd.appendChild(wrap);
+
+  MISSIONS.forEach(function(m){
+    var p=prog(m.id), done=p>=m.goal, got=!!S.claimed[m.id];
+    var c=document.createElement('div');c.className='kcxcard';
+    var r1=document.createElement('div');r1.className='kcxrow';
+    var em=document.createElement('div');em.style.fontSize='22px';em.textContent=m.em;
+    var nm=document.createElement('div');nm.className='kcxname';nm.textContent=K.T(m.key);
+    var b=document.createElement('button');b.className='kcxbtn';
+    b.textContent=got?K.T('claimed'):K.T('claim');
+    b.disabled=got||!done;
+    b.onclick=function(){
+      var S2=K.S;
+      if(S2.claimed[m.id])return;
+      if(prog(m.id)<m.goal)return;
+      SFX.click();
+      S2.claimed[m.id]=1;K.save();
+      b.disabled=true;b.textContent=K.T('claimed');
+      var pay=K.starMode()?K.addStars:K.pay;
+      pay(K.starMode()?m.str:m.rew,function(ok,kind){
+        if(!ok){delete S2.claimed[m.id];K.save();b.disabled=false;b.textContent=K.T('claim');if(window.__KCX_NOTE)window.__KCX_NOTE(K.T('errPay'));}
+        else{if(SFX.pickup)SFX.pickup();if(kind==='stars'&&window.__KCX_NOTE)window.__KCX_NOTE(K.T('starNote')+' '+(K.starMode()?m.str:m.rew));K.render();}
+      });
+    };
+    r1.appendChild(em);r1.appendChild(nm);r1.appendChild(b);
+    c.appendChild(r1);
+    var bar=document.createElement('div');bar.className='kcxbar';
+    var fill=document.createElement('i');fill.style.width=Math.round(100*p/m.goal)+'%';
+    bar.appendChild(fill);c.appendChild(bar);
+    var sub=document.createElement('div');sub.className='kcxsub';
+    sub.textContent=p+' / '+m.goal+(m.sec?' ث':'')+' · +'+(K.starMode()?('⭐ '+m.str):(m.rew+' '+K.T('coins')));
+    c.appendChild(sub);
+    bd.appendChild(c);
+  });
+};
+})();
+
+/* ---------- ٣ · صندوق اليوم ---------- */
+(function(){
+var K=window.KCX;
+function opened(){return K.S.boxDay===K.today();}
+
+function pickPrize(){
+  if(K.starMode()){
+    var rew=(window.__kcxRewardPool?window.__kcxRewardPool():[]).filter(function(d){return ownedSkins.indexOf(d.id)<0;});
+    var r0=Math.random();
+    if(r0<0.32&&rew.length){
+      var pick=rew[Math.floor(Math.random()*rew.length)];
+      return {t:'rskin',id:pick.id};
+    }
+    return {t:'stars',n:6+Math.floor(Math.random()*10)};
+  }
+  var skinsAvail=SKINS.filter(function(s){return s.cost>0&&s.cost<=600&&ownedSkins.indexOf(s.id)<0;});
+  var wpnAvail=WEAPONS.filter(function(w){return w.price&&w.price<=700&&ownedWeapons.indexOf(w.id)<0&&!w.wk;});
+  var r=Math.random();
+  if(r<0.40||(!skinsAvail.length&&!wpnAvail.length))return {t:'coins',n:25+Math.floor(Math.random()*36)};
+  if(r<0.72&&skinsAvail.length){
+    var s=skinsAvail[Math.floor(Math.random()*skinsAvail.length)];
+    return {t:'skin',id:s.id};
+  }
+  if(wpnAvail.length){
+    var w=wpnAvail[Math.floor(Math.random()*wpnAvail.length)];
+    return {t:'wpn',id:w.id};
+  }
+  return {t:'coins',n:45};
+}
+function prizeEm(p){
+  if(p.t==='coins')return '🪙';
+  if(p.t==='stars')return '⭐';
+  if(p.t==='rskin')return '🏅';
+  if(p.t==='skin'){var s=SKINS.filter(function(x){return x.id===p.id;})[0];return s?s.em:'🎽';}
+  var w=WEAPONS.filter(function(x){return x.id===p.id;})[0];return w?w.icon:'🔫';
+}
+function gname(k){try{if(typeof t==='function')return t(k);}catch(e){}return k;}
+function prizeName(p){
+  if(p.t==='coins')return p.n+' '+K.T('coins');
+  if(p.t==='stars')return p.n+' '+K.T('star');
+  if(p.t==='rskin'){
+    var d=(window.__kcxRewardPool?window.__kcxRewardPool():[]).filter(function(x){return x.id===p.id;})[0];
+    return d?((lang==='ar')?d.name:d.nameEn):p.id;
+  }
+  if(p.t==='skin'){
+    var s=SKINS.filter(function(x){return x.id===p.id;})[0];
+    return s?gname('sk_'+s.id):p.id;
+  }
+  var w=WEAPONS.filter(function(x){return x.id===p.id;})[0];
+  if(!w)return p.id;
+  return (lang==='ar')?(w.name||w.nameEn):(w.nameEn||w.name);
+}
+window.__kcxBox=function(bd){
+  var c=document.createElement('div');c.className='kcxcard';
+  var t1=document.createElement('div');t1.className='kcxname';t1.textContent=K.T('gTitle');
+  c.appendChild(t1);
+  var h=document.createElement('div');h.className='kcxnote';h.style.textAlign='start';
+  h.textContent=K.T('gHint');c.appendChild(h);
+
+  var zone=document.createElement('div');zone.id='kcxPrize';
+  zone.style.minHeight='24px';
+  c.appendChild(zone);
+
+  var b=document.createElement('button');b.className='kcxbtn';b.id='kcxOpenBtn';
+  b.textContent=opened()?K.T('gDone'):K.T('gOpen');
+  b.disabled=opened();
+  b.onclick=function(){
+    if(opened())return;
+    SFX.click();
+    var p=pickPrize();
+    K.S.boxDay=K.today();K.save();
+    b.disabled=true;b.textContent=K.T('gDone');
+    if(p.t==='coins'||p.t==='stars'){
+      var pay2=p.t==='stars'?K.addStars:K.pay;
+      pay2(p.n,function(ok,kind){ if(!ok){K.S.boxDay='';K.save();b.disabled=false;b.textContent=K.T('gOpen');if(window.__KCX_NOTE)window.__KCX_NOTE(K.T('errPay'));return;} if(kind==='stars'&&window.__KCX_NOTE)window.__KCX_NOTE(K.T('starNote')+' '+p.n);showPrize(zone,p); });
+    }else if(p.t==='rskin'){
+      if(window.__kcxGiveRewardSkin)window.__kcxGiveRewardSkin(p.id);
+      showPrize(zone,p);
+    }else{
+      if(p.t==='skin'){
+        if(ownedSkins.indexOf(p.id)<0)ownedSkins.push(p.id);
+        skinId=p.id;
+      }else{
+        if(ownedWeapons.indexOf(p.id)<0)ownedWeapons.push(p.id);
+      }
+      save();refreshShop();syncUnlocks();
+      showPrize(zone,p);
+    }
+    if(SFX.pickup)SFX.pickup();
+  };
+  c.appendChild(b);
+  bd.appendChild(c);
+  if(opened()){var last=K.S.lastPrize;if(last)showPrize(zone,last);}
+};
+function showPrize(zone,p){
+  K.S.lastPrize=p;K.save();
+  zone.textContent='';
+  var d=document.createElement('div');d.className='kcxprize';
+  var em=document.createElement('span');em.className='em';em.textContent=prizeEm(p);
+  d.appendChild(em);
+  d.appendChild(document.createTextNode(K.T('gGot')+' '+K.T('gWon')+': '+prizeName(p)));
+  zone.appendChild(d);
+}
+})();
+
+/* ---------- ٦ · نجوم المكافآت وسكنات حصرية (بتشتغل من غير كوينز) ---------- */
+(function(){
+var K=window.KCX;
+var REW=[
+ {id:'r_gold',   cost:40,  name:'وسام ذهبي',   nameEn:'Gold Medal',
+  look:{suit:'#c9a227',leg:'#3a2c07',band:'#ffe9a3',eye:'#fff6cf',sash:'#8a6a12',pauldron:'#e8c96a'}},
+ {id:'r_silver', cost:80,  name:'وسام فضي',   nameEn:'Silver Medal',
+  look:{suit:'#c3ccd6',leg:'#2f3742',band:'#eef4fa',eye:'#e8f6ff',pauldron:'#dbe4ee',mantle:{t:'short',c1:'#e8eef6',c2:'#9fb0be'}}},
+ {id:'r_bronze', cost:120, name:'وسام برونزي', nameEn:'Bronze Medal',
+  look:{suit:'#a9713a',leg:'#3a2312',band:'#f0b429',eye:'#ffd9a3',pauldron:'#c98f4f'}},
+ {id:'r_hero',   cost:160, name:'تاج الأبطال', nameEn:'Hero Crown',
+  look:{suit:'#2f6fd0',leg:'#12233f',hair:'plume',hairCol:'#ffd166',band:'#ffd166',eye:'#bfe3ff',sash:'#ffd166',mantle:{t:'long',c1:'#3f86ea',c2:'#1b3f74'}}},
+ {id:'r_week',   cost:220, name:'رائد الأسبوع', nameEn:'Week Leader',
+  look:{suit:'#8b5fd6',leg:'#241636',hood:'#2a1748',hoodPeak:'crest',mask:'#4a2a80',eye:'#ffd6ff',sash:'#ff4fa3',mantle:{t:'jag',c1:'#6b3fc0',c2:'#2d1750'}}},
+ {id:'r_flame',  cost:300, name:'لهيب',       nameEn:'Flame',
+  look:{suit:'#c0392b',leg:'#2a0d0a',hair:'spike',hairCol:'#3a1008',band:'#ffb36b',eye:'#ffd27a',sash:'#ff7a45',mantle:{t:'jag',c1:'#e05a2b',c2:'#5a1408'}}}
+];
+function isReward(id){for(var i=0;i<REW.length;i++)if(REW[i].id===id)return REW[i];return null;}
+function ensureLook(id){
+  var d=isReward(id);if(!d)return;
+  try{
+    if(!I18N.ar['sk_'+id])I18N.ar['sk_'+id]=d.name;
+    if(!I18N.en['sk_'+id])I18N.en['sk_'+id]=d.nameEn;
+    if(!SKIN_LOOK[id]&&d.look)SKIN_LOOK[id]=d.look;
+  }catch(e){}
+}
+function ensure(id){
+  ensureLook(id);
+  var d=isReward(id);if(!d)return;
+  try{
+    if(!SKINS.some(function(x){return x.id===id;})){
+      SKINS.push({id:id,cost:0,em:'🏅',grp:'ninja',look:d.look});
+    }
+  }catch(e){}
+}
+function bootSkins(){
+  (ownedSkins||[]).forEach(function(id){if(isReward(id))ensure(id);});
+}
+function stars(){return K.S.stars||0;}
+function addStars(n,cb){K.S.stars=stars()+n;K.save();if(cb)cb(true);}
+
+window.__kcxStars=function(bd){
+  var wrap=document.createElement('div');wrap.className='kcxcard';
+  var row=document.createElement('div');row.className='kcxrow';
+  var nm=document.createElement('div');nm.className='kcxname';nm.textContent=K.T('starTitle');
+  var bal=document.createElement('div');bal.className='kcxsub';
+  bal.textContent='⭐ '+stars();
+  row.appendChild(nm);row.appendChild(bal);wrap.appendChild(row);
+  var hint=document.createElement('div');hint.className='kcxnote';hint.style.textAlign='start';
+  hint.textContent=K.T('starHint');wrap.appendChild(hint);
+  bd.appendChild(wrap);
+
+  var grid=document.createElement('div');grid.className='kcxgrid';
+  REW.forEach(function(d){
+    var owned=(ownedSkins||[]).indexOf(d.id)>=0;
+    var b=document.createElement('button');
+    b.className='kcxsk'+(owned?' on':'')+((!owned&&stars()<d.cost)?' poor':'');
+    var cv=document.createElement('canvas');cv.className='pv';
+    var t1=document.createElement('span');t1.className='nm';
+    t1.textContent=(lang==='ar')?d.name:d.nameEn;
+    var t2=document.createElement('span');t2.className='st';
+    t2.textContent=owned?(skinId===d.id?K.T('selected'):K.T('equip')):('⭐ '+d.cost);
+    b.appendChild(cv);b.appendChild(t1);b.appendChild(t2);
+    b.onclick=function(){
+      SFX.click();
+      if(owned){skinId=d.id;save();refreshShop();K.render();return;}
+      if(stars()<d.cost)return;
+      K.S.stars=stars()-d.cost;
+      ensure(d.id);
+      if(ownedSkins.indexOf(d.id)<0)ownedSkins.push(d.id);
+      skinId=d.id;
+      save();K.save();refreshShop();syncUnlocks();
+      if(SFX.pickup)SFX.pickup();
+      K.render();
+    };
+    grid.appendChild(b);
+    try{ensureLook(d.id);drawSkinPreview(cv,d.id,64);}catch(e){}
+  });
+  bd.appendChild(grid);
+};
+window.__kcxAddStars=addStars;
+window.__kcxRewardPool=function(){return REW;};
+window.__kcxGiveRewardSkin=function(id){
+  ensure(id);
+  if(ownedSkins.indexOf(id)<0)ownedSkins.push(id);
+  save();refreshShop();syncUnlocks();
+  if(SFX.pickup)SFX.pickup();
+};
+window.__kcxStarsBoot=bootSkins;
+})();
+
+</script>
 </body>
 </html>
+
