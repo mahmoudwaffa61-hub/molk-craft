@@ -825,7 +825,7 @@ Object.keys(I18N5).forEach(k=>{if(I18N[k])Object.assign(I18N[k],I18N5[k]);});
 const I18N6={
 "ar":{"rTitle":"أكواد الكوينز","rGet":"جيب كوينز","rBuy":"اشتري كوينز","rJoin":"اختار الباكدج، حوّل على محفظة، وابعت إثبات التحويل",
  "rStep":"بعد ما تدفع هتوصلك رسالة فيها كود. اكتب الكود هنا:","rGo":"تفعيل","rPh":"KC-XXXXX-XXXXX",
- "rEmpty":"اكتب الكود الأول.","rBad":"الكود غلط. راجع الحروف والأرقام.",
+ "rEmpty":"اكتب الكود الأول.","rBad":"الكود غلط. راجع الحروف والأرقام.","rOnly":"الكود ده مش لحسابك.",
  "rUsed":"الكود ده اتستخدم قبل كده على الجهاز ده.","rOkPre":"تم! اتضافلك ","rOkPost":" كوينز",
  "rNote":"كل كود بيتستخدم مرة واحدة على الجهاز.","egp":"جنيه","rFor":" بـ ",
  "pTitle":"شحن الكوينز","pWallets":"حوّل على أي محفظة من دول",
@@ -846,7 +846,7 @@ const I18N6={
  "accClose":"تمام","netWait":"مستني لاعبين"},
 "en":{"rTitle":"Coin codes","rGet":"Get coins","rBuy":"Buy coins","rJoin":"Pick a pack, send the money to a wallet, then send the proof",
  "rStep":"After you pay you will get a message with a code. Type it here:","rGo":"Redeem","rPh":"KC-XXXXX-XXXXX",
- "rEmpty":"Type the code first.","rBad":"That code is not valid. Check the letters and numbers.",
+ "rEmpty":"Type the code first.","rBad":"That code is not valid. Check the letters and numbers.","rOnly":"This code is not for your account.",
  "rUsed":"This code was already used on this device.","rOkPre":"Done! ","rOkPost":" coins added",
  "rNote":"Each code works once per device.","egp":"EGP","rFor":" · ",
  "pTitle":"Top up coins","pWallets":"Send the money to any of these wallets",
@@ -3286,6 +3286,7 @@ function doRedeem(){
         if(srvIsServerCode(found.ref.id,found.data))throw new Error('srvcode');
         if(found.data.usedBy)throw new Error('used');
         const d=found.data;
+        if(d.onlyUid&&String(d.onlyUid)!==String(uid))throw new Error('onlyuid');
         if(!(typeof d.coins==='number'?d.coins:0))throw new Error('nocoin');
         const amt=(typeof d.coins==='number')?d.coins:((typeof d.coinCount==='number')?d.coinCount:0);
         return tx.get(uRef).then(function(us){
@@ -3303,7 +3304,8 @@ function doRedeem(){
       SFX.pickup();renderRedeem();
     }).catch(function(e){
       const m=String((e&&e.message)||'');
-      if(m.indexOf('srvcode')>=0)rwMsg(t('rSrvCode'),false);
+      if(m.indexOf('onlyuid')>=0)rwMsg(t('rOnly'),false);
+      else if(m.indexOf('srvcode')>=0)rwMsg(t('rSrvCode'),false);
       else if(m.indexOf('nocoin')>=0)rwMsg(t('rNoCoin'),false);
       else if(m.indexOf('used')>=0)rwMsg(t('rUsed2'),false);
       else if(m.indexOf('missing')>=0)rwMsg(t('rNoCode'),false);
@@ -3809,7 +3811,7 @@ var TX={
   mTitle:"مهام اليوم",mHint:"بتتجدد كل يوم الساعة ١٢ بالليل",
   claim:"استلم",claimed:"تم الاستلام",coins:"كوينز",done:"خلصت",
   errPay:"مش قادر أضيف الكوينز دلوقتي، جرّب تاني",
-  starNote:"الكوينز مقفولة دلوقتي، خدت ⭐",
+  starNote:"الكوينز مقفولة دلوقتي، خدت ⭐",uidCopied:"اتنسخ ✓",
   starTitle:"نجوم المكافآت",starHint:"النجوم بتتجمع من المهام والصندوق، وتفتح بيها سكنات حصرية مش في المحل",
   selected:"مختار",equip:"اختار",star:"نجمة",
   mKill:"اقتل ٢٠ عدو",mPlay:"العب ٣ ماتشات",mTime:"أعيش ٣ دقايق في ماتش واحدة",
@@ -3837,7 +3839,7 @@ var TX={
   mTitle:"Today's missions",mHint:"They reset every day at midnight",
   claim:"Claim",claimed:"Claimed",coins:"Coins",done:"Done",
   errPay:"Could not add the coins right now, try again",
-  starNote:"Coins are locked right now, you got ⭐",
+  starNote:"Coins are locked right now, you got ⭐",uidCopied:"Copied ✓",
   starTitle:"Reward stars",starHint:"Stars come from missions and the box, and unlock exclusive skins that are not in the shop",
   selected:"Selected",equip:"Equip",star:"stars",
   mKill:"Kill 20 enemies",mPlay:"Play 3 matches",mTime:"Survive 3 minutes in one match",
@@ -4147,6 +4149,39 @@ try{
 if(typeof fbOn!=='undefined'&&fbOn&&fbAuth){
   try{fbAuth.onAuthStateChanged(function(u){setTimeout(function(){if(u)pullX();else renderPanel();},900);});}catch(e){}
 }
+
+
+/* رقم الحساب في شاشة حسابك، عشان تعمل كود مخصوص ليك */
+try{
+  var _ra=window.renderAuth;
+  if(typeof _ra==='function'){
+    window.renderAuth=function(){
+      var r=_ra.apply(this,arguments);
+      try{
+        var info=D('accInfo');
+        if(info&&fbUser&&fbUser.uid){
+          var e=D('kcxUid');
+          if(!e){
+            e=document.createElement('div');
+            e.id='kcxUid';
+            e.style.cssText='font-size:11.5px;opacity:.8;margin-top:6px;direction:ltr;word-break:break-all;cursor:pointer';
+            info.appendChild(e);
+          }
+          e.textContent='ID: '+fbUser.uid;
+          e.onclick=function(){
+            try{
+              if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(fbUser.uid);
+            }catch(_){}
+            e.textContent=T('uidCopied');setTimeout(function(){e.textContent='ID: '+fbUser.uid;},1500);
+          };
+        }else{
+          var x=D('kcxUid');if(x&&x.parentNode)x.parentNode.removeChild(x);
+        }
+      }catch(_){}
+      return r;
+    };
+  }
+}catch(e){}
 
 /* ---------- واجهة للأجزاء التانية ---------- */
 window.KCX={
