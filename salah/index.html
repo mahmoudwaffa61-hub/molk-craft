@@ -125,6 +125,8 @@
   .dialCenter{position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;background:#16a34a;transform:translate(-50%,-50%);border:3px solid #fff;box-shadow:0 0 0 1px #e4e9f0}
 
   .view-full{min-height:calc(100vh - 40px)}
+  .calibBtn{background:#fff;border:1px solid #e4e9f0;border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;font-weight:700;color:#16202e;cursor:pointer;width:100%}
+  .calibBtn[hidden]{display:none}
   .qGuideBar{background:#fff;border:1px solid #e4e9f0;border-radius:16px;padding:12px 14px;text-align:center}
   .camMsg{background:#fff7ed;border:1px solid #fbd7a5;border-radius:16px;padding:11px 13px;display:flex;flex-direction:column;gap:7px}
   .camMsg[hidden]{display:none}
@@ -230,6 +232,7 @@
     <div class="okBadge" id="okBadge">✓</div>
     <div class="qDeg" id="qDeg">—</div>
   </div>
+  <button class="calibBtn" id="btnNorth" hidden>خلّي شمال قصادك واضغط هنا</button>
 </section>
 
 <section class="view" id="view-city" hidden>
@@ -596,39 +599,83 @@ if (typeof module !== 'undefined') module.exports = CALC;
     return (b + 360) % 360;
   }
 
-  var heading = null, sensorSeen = false, wasOk = false;
+  var rawHeading = null, absHeading = false, northOffset = null;
+  var sensorSeen = false, wasOk = false;
   var camStream = null, camOn = false, camFailed = false;
 
-  function onOrient(e) {
-    var h = null;
+  function compassHeading(a, b, g) {
+    var d2r = Math.PI / 180;
+    var x = (b || 0) * d2r, y = (g || 0) * d2r, z = (a || 0) * d2r;
+    var cX = Math.cos(x), cY = Math.cos(y), cZ = Math.cos(z);
+    var sX = Math.sin(x), sY = Math.sin(y), sZ = Math.sin(z);
+    var Vx = -cZ * sY - sZ * sX * cY;
+    var Vy = -sZ * sY + cZ * sX * cY;
+    if (Math.abs(Vx) < 1e-9 && Math.abs(Vy) < 1e-9) return (360 - a) % 360;
+    var h = Math.atan(Vx / Vy) / d2r;
+    if (Vy < 0) h += 180;
+    if (h < 0) h += 360;
+    return h;
+  }
+
+  function onOrient(e, fromAbsolute) {
+    if (!e || typeof e.alpha !== 'number' || isNaN(e.alpha)) return;
+    var abs = fromAbsolute === true || e.absolute === true || typeof e.webkitCompassHeading === 'number';
+    var h;
     if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
-    else if (e.absolute === true && typeof e.alpha === 'number' && !isNaN(e.alpha)) h = 360 - e.alpha;
-    if (h === null) return;
-    heading = h; sensorSeen = true;
+    else h = compassHeading(e.alpha, e.beta, e.gamma);
+    if (typeof h !== 'number' || isNaN(h)) return;
+    if (rawHeading !== null) h = (rawHeading + signedDiff(h, rawHeading) * 0.5 + 360) % 360;
+    rawHeading = h;
+    if (abs) absHeading = true;
+    if (!sensorSeen) { sensorSeen = true; updateNorthBtn(); }
     paintCompass();
+  }
+
+  function effectiveHeading() {
+    if (rawHeading === null) return null;
+    if (northOffset !== null) return (rawHeading - northOffset + 360) % 360;
+    if (absHeading) return rawHeading;
+    return null;
+  }
+
+  function updateNorthBtn() {
+    var b = $('btnNorth');
+    if (!sensorSeen) { b.hidden = true; return; }
+    b.hidden = false;
+    b.textContent = (northOffset !== null) ? 'ظبط الشمال تاني' : 'خلّي شمال قصادك واضغط هنا';
+  }
+
+  function calibrateNorth() {
+    if (rawHeading === null) return;
+    northOffset = rawHeading;
+    updateNorthBtn();
+    paintCompass();
+    try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {}
   }
 
   function signedDiff(a, b) { return ((a - b) % 360 + 540) % 360 - 180; }
 
   function paintCompass() {
     var b = qBearing;
-    var h = heading === null ? 0 : heading;
-    $('dialFace').style.transform = 'rotate(' + (-h) + 'deg)';
+    var h = effectiveHeading();
+    var known = h !== null;
+    var rot = known ? h : 0;
+    $('dialFace').style.transform = 'rotate(' + (-rot) + 'deg)';
     var labs = $('dialFace').children;
-    for (var li = 0; li < labs.length; li++) labs[li].style.transform = 'translate(-50%,-50%) rotate(' + h + 'deg)';
-    var rot = 'rotate(' + (b - h) + 'deg)';
-    $('needle').style.transform = rot;
+    for (var li = 0; li < labs.length; li++) labs[li].style.transform = 'translate(-50%,-50%) rotate(' + rot + 'deg)';
+    var needleRot = 'rotate(' + (b - rot) + 'deg)';
+    $('needle').style.transform = needleRot;
     $('qDeg').textContent = Math.round(b) + '°';
     $('qiblaMini').textContent = Math.round(b) + '°';
 
     var guide = $('qGuide'), badge = $('okBadge');
-    if (heading === null) {
+    if (!known) {
       guide.className = 'qGuide';
-      guide.textContent = 'لف جسمك لحد ما كلمة شمال تبقى قصادك، والسهم هيوريك القبلة';
+      guide.textContent = 'خلي شمال قصادك، وبعدين لف ناحية السهم';
       badge.className = 'okBadge';
       wasOk = false;
     } else {
-      var d = signedDiff(b, heading);
+      var d = signedDiff(b, h);
       var ad = Math.abs(d);
       var ok = ad <= 4;
       guide.className = 'qGuide' + (ok ? ' ok' : '');
@@ -709,8 +756,8 @@ if (typeof module !== 'undefined') module.exports = CALC;
 
   function initQibla() {
     if (window.DeviceOrientationEvent) {
-      window.addEventListener('deviceorientationabsolute', onOrient, true);
-      window.addEventListener('deviceorientation', onOrient, true);
+      window.addEventListener('deviceorientationabsolute', function (e) { onOrient(e, true); }, true);
+      window.addEventListener('deviceorientation', function (e) { onOrient(e, false); }, true);
     }
     updateQibla();
     setTimeout(function () { if (!sensorSeen) paintCompass(); }, 1200);
@@ -815,6 +862,7 @@ if (typeof module !== 'undefined') module.exports = CALC;
   $('backList').addEventListener('click', function () { showView('view-home'); });
   $('btnCity').addEventListener('click', function () { renderCity(); });
   $('camRetry').addEventListener('click', function () { hideCamMsg(); startCam(); });
+  $('btnNorth').addEventListener('click', calibrateNorth);
   $('backCity').addEventListener('click', function () { showView('view-home'); });
 
   setInterval(checkDay, 30000);
