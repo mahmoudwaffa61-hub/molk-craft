@@ -121,11 +121,11 @@
   .qOpt.ok{background:#e7f7ed;border-color:#8ed3a8;color:#0d7a44;font-weight:700}
   .qOpt.no{background:#fdecea;border-color:#f0b4ae;color:#a5271c}
   .qOpt.show-ok{background:#e7f7ed;border-color:#8ed3a8}
-  .doorPanel{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
+  .doorPanel{position:absolute;left:0;right:0;bottom:0;height:46%;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 22px rgba(20,40,30,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 18px}
   .doorPanel[hidden]{display:none}
-  .doorArt{line-height:0;margin-bottom:2px}
+  .doorArt{line-height:0;margin-bottom:0}
   .doorTitle{font-size:14px;color:#8b97a8}
-  .doorPhrase{font-size:38px;font-weight:800;color:#0d7a44;line-height:1.6;text-align:center}
+  .doorPhrase{font-size:34px;font-weight:800;color:#0d7a44;line-height:1.5;text-align:center}
   .doorHint{font-size:13px;color:#8b97a8}
   .micWrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}
   .micWrap[hidden]{display:none}
@@ -624,6 +624,29 @@ var GAME = (function () {
     return { head: item.q, opts: opts, correct: item.a };
   }
 
+  /* ---------- perspective projection ---------- */
+  var HZ = 0, S0 = 1, K = 1, CAMH = 1;
+  var Z0 = 1.2, ZP = 0.55, ZFAR = 30, ZCULL = 0.05;
+
+  function computeProj() {
+    HZ = H * 0.33;
+    S0 = (0.44 * W) / 1.5;   // px per world unit at the near edge (road half = 1.5)
+    K = S0 * Z0;
+    CAMH = (H - HZ) / S0;    // camera height in world units
+  }
+  function sz(z) { return K / (z + Z0); }
+  function gY(z) { return HZ + CAMH * sz(z); }
+  function pX(x, z) { return W / 2 + x * sz(z); }
+
+  function quad(pts, fill) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
   function resize() {
     if (!cv) return;
     var r = cv.getBoundingClientRect();
@@ -633,27 +656,40 @@ var GAME = (function () {
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (G) G.px = W * (G.lane + 0.5) / 3;
+    computeProj();
+    if (G) G.px = G.lane - 1;
+  }
+
+  function makeSky() {
+    var out = [], x = -10, seed = 7;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    while (x < W + 20) {
+      var w = 26 + rnd() * 34;
+      out.push({ x: x, w: w, h: 18 + rnd() * 54 });
+      x += w + 4 + rnd() * 14;
+    }
+    return out;
   }
 
   function reset() {
     G = {
       state: 'run',
       lane: 1,
-      px: W * 0.5,
-      speed: 300,
+      px: 0,
+      speed: 6,
       travel: 0,
       gates: [],
-      stars: [],
+      coins: [],
       score: 0,
       gatesDone: 0,
       lives: 3,
-      nextGate: 520,
-      nextStar: 120,
+      nextGate: 20,
+      nextCoin: 6,
       door: null,
       doorSpawned: false,
       flash: 0,
-      flashOk: true
+      flashOk: true,
+      sky: makeSky()
     };
     updateHud();
   }
@@ -665,35 +701,31 @@ var GAME = (function () {
     el.lives.textContent = h;
   }
 
-  function laneX(lane) { return W * (lane + 0.5) / 3; }
-
   function spawn() {
     if (G.gatesDone >= 5 && !G.doorSpawned && !G.door) {
-      G.door = { y: -70, asked: false };
+      G.door = { z: ZFAR, asked: false };
       G.doorSpawned = true;
     } else if (!G.door && G.travel > G.nextGate) {
-      G.gates.push({ y: -40, asked: false });
-      G.nextGate = G.travel + 900 + Math.random() * 400;
+      G.gates.push({ z: ZFAR, asked: false });
+      G.nextGate = G.travel + 20 + Math.random() * 9;
     }
-    if (G.travel > G.nextStar) {
-      var lane = Math.floor(Math.random() * 3);
-      G.stars.push({ y: -20, lane: lane });
-      G.nextStar = G.travel + 180 + Math.random() * 220;
+    if (G.travel > G.nextCoin) {
+      G.coins.push({ z: ZFAR, lane: Math.floor(Math.random() * 3) });
+      G.nextCoin = G.travel + 2.6 + Math.random() * 3.4;
     }
   }
 
   function update(dt) {
-    var py = H * 0.78;
-    G.speed = 300 + G.gatesDone * 14;
-    if (G.speed > 620) G.speed = 620;
-    var dy = G.speed * dt;
-    G.travel += dy;
-    G.px += (laneX(G.lane) - G.px) * Math.min(1, dt * 14);
+    G.speed = 6 + G.gatesDone * 0.28;
+    if (G.speed > 9.5) G.speed = 9.5;
+    var dz = G.speed * dt;
+    G.travel += dz;
+    G.px += ((G.lane - 1) - G.px) * Math.min(1, dt * 12);
     if (G.flash > 0) G.flash -= dt;
 
     if (G.door) {
-      G.door.y += dy;
-      if (!G.door.asked && G.door.y >= py - 40) {
+      G.door.z -= dz;
+      if (!G.door.asked && G.door.z <= 3.4) {
         G.door.asked = true;
         doorAsk();
         return;
@@ -701,102 +733,189 @@ var GAME = (function () {
     }
     for (var i = G.gates.length - 1; i >= 0; i--) {
       var g = G.gates[i];
-      g.y += dy;
-      if (!g.asked && g.y >= py - 26) {
+      g.z -= dz;
+      if (!g.asked && g.z <= ZP + 0.75) {
         g.asked = true;
+        g.z = 2.4;
         ask();
         return;
       }
-      if (g.y > H + 60) G.gates.splice(i, 1);
+      if (g.z < -1) G.gates.splice(i, 1);
     }
-    for (var j = G.stars.length - 1; j >= 0; j--) {
-      var s = G.stars[j];
-      s.y += dy;
-      if (s.y > py - 24 && s.y < py + 30 && Math.abs(laneX(s.lane) - G.px) < 40) {
-        G.stars.splice(j, 1);
+    for (var j = G.coins.length - 1; j >= 0; j--) {
+      var c = G.coins[j];
+      c.z -= dz;
+      if (c.z < ZCULL) { G.coins.splice(j, 1); continue; }
+      if (Math.abs(c.z - ZP) < 0.55 && Math.abs((c.lane - 1) - G.px) < 0.6) {
+        G.coins.splice(j, 1);
         G.score++;
         updateHud();
-      } else if (s.y > H + 30) {
-        G.stars.splice(j, 1);
       }
     }
     spawn();
   }
 
-  function draw() {
-    var py = H * 0.78;
-    ctx.fillStyle = '#eaf3fb';
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#f7f1e3';
-    ctx.fillRect(0, H * 0.12, W, H * 0.88);
-
-    ctx.strokeStyle = '#e6dcc6';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([18, 18]);
-    ctx.lineDashOffset = -(G.travel % 36);
-    for (var l = 1; l < 3; l++) {
-      var x = W * l / 3;
-      ctx.beginPath();
-      ctx.moveTo(x, H * 0.12);
-      ctx.lineTo(x, H);
-      ctx.stroke();
+  function drawSky() {
+    var g = ctx.createLinearGradient(0, 0, 0, HZ);
+    g.addColorStop(0, '#bfe2f7');
+    g.addColorStop(1, '#eaf6fd');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, HZ + 2);
+    ctx.fillStyle = '#fff6cf';
+    ctx.beginPath();
+    ctx.arc(W * 0.80, HZ - H * 0.10, Math.max(16, W * 0.075), 0, Math.PI * 2);
+    ctx.fill();
+    for (var i = 0; i < G.sky.length; i++) {
+      var b = G.sky[i];
+      var bh = b.h;
+      ctx.fillStyle = i % 2 ? '#cfe0ec' : '#c3d8e7';
+      ctx.fillRect(b.x, HZ - bh, b.w, bh);
+      ctx.fillStyle = 'rgba(255,255,255,.45)';
+      ctx.fillRect(b.x + 3, HZ - bh + 4, Math.max(3, b.w - 6), 3);
     }
-    ctx.setLineDash([]);
+  }
 
-    for (var j = 0; j < G.stars.length; j++) {
-      var s = G.stars[j];
-      ctx.fillStyle = '#f6c945';
+  function drawGround() {
+    ctx.fillStyle = '#e4efdd';
+    ctx.fillRect(0, HZ, W, H - HZ);
+    // side walk
+    quad([[pX(-2.7, 0), gY(0)], [pX(-1.5, 0), gY(0)], [pX(-1.5, ZFAR), gY(ZFAR)], [pX(-2.7, ZFAR), gY(ZFAR)]], '#ece5d5');
+    quad([[pX(1.5, 0), gY(0)], [pX(2.7, 0), gY(0)], [pX(2.7, ZFAR), gY(ZFAR)], [pX(1.5, ZFAR), gY(ZFAR)]], '#ece5d5');
+    // road
+    quad([[pX(-1.5, 0), gY(0)], [pX(1.5, 0), gY(0)], [pX(1.5, ZFAR), gY(ZFAR)], [pX(-1.5, ZFAR), gY(ZFAR)]], '#7b8794');
+    // curbs
+    quad([[pX(-1.5, 0), gY(0)], [pX(-1.5, 0), gY(0) - 0.10 * sz(0)], [pX(-1.5, ZFAR), gY(ZFAR) - 0.10 * sz(ZFAR)], [pX(-1.5, ZFAR), gY(ZFAR)]], '#f0f3f7');
+    quad([[pX(1.5, 0), gY(0)], [pX(1.5, 0), gY(0) - 0.10 * sz(0)], [pX(1.5, ZFAR), gY(ZFAR) - 0.10 * sz(ZFAR)], [pX(1.5, ZFAR), gY(ZFAR)]], '#f0f3f7');
+    // lane dashes, moving toward the camera
+    var step = 2.0, len = 0.9, off = G.travel % step;
+    for (var k = -1; k < ZFAR / step + 1; k++) {
+      var z1 = k * step - off, z2 = z1 + len;
+      if (z2 <= 0.05) continue;
+      if (z1 < 0.05) z1 = 0.05;
+      for (var l = 0; l < 2; l++) {
+        var xc = l === 0 ? -0.5 : 0.5;
+        var w1 = 0.055 * sz(z1), w2 = 0.055 * sz(z2);
+        quad([
+          [pX(xc, z1) - w1, gY(z1)], [pX(xc, z1) + w1, gY(z1)],
+          [pX(xc, z2) + w2, gY(z2)], [pX(xc, z2) - w2, gY(z2)]
+        ], '#eef2f7');
+      }
+    }
+  }
+
+  function drawCoin(c) {
+    if (c.z < ZCULL) return;
+    var s = sz(c.z), x = pX(c.lane - 1, c.z), y = gY(c.z) - 0.50 * s, r = 0.21 * s;
+    if (r < 1) return;
+    ctx.fillStyle = '#f3b91f';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffe28a';
+    ctx.beginPath();
+    ctx.arc(x - r * 0.28, y - r * 0.28, r * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawGate(g) {
+    if (g.z < ZCULL) return;
+    var s = sz(g.z), gy = gY(g.z);
+    var xl = pX(-1.5, g.z), xr = pX(1.5, g.z);
+    var top = gy - 1.45 * s;
+    quad([[xl, gy], [xr, gy], [xr, top], [xl, top]], 'rgba(226,96,60,.26)');
+    var pw = Math.max(2, 0.14 * s);
+    quad([[xl, gy], [xl + pw, gy], [xl + pw, top], [xl, top]], '#c94a29');
+    quad([[xr - pw, gy], [xr, gy], [xr, top], [xr - pw, top]], '#c94a29');
+    quad([[xl, gy - 1.22 * s], [xr, gy - 1.22 * s], [xr, top], [xl, top]], '#e2603c');
+    if (s > 12) {
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 ' + Math.round(Math.min(0.55 * s, 72)) + 'px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('؟', W / 2, gy - 0.66 * s);
+    }
+  }
+
+  function drawDoor(d) {
+    if (d.z < ZCULL) return;
+    var s = sz(d.z), gy = gY(d.z);
+    var xl = pX(-1.05, d.z), xr = pX(1.05, d.z), top = gy - 2.35 * s;
+    var r = Math.min((xr - xl) / 2, 0.6 * s);
+    function arch(x1, x2, yTop, yBot, fill) {
       ctx.beginPath();
-      ctx.arc(laneX(s.lane), s.y, 9, 0, Math.PI * 2);
+      ctx.moveTo(x1, yBot);
+      ctx.lineTo(x1, yTop + r);
+      ctx.quadraticCurveTo(x1, yTop, x1 + r, yTop);
+      ctx.lineTo(x2 - r, yTop);
+      ctx.quadraticCurveTo(x2, yTop, x2, yTop + r);
+      ctx.lineTo(x2, yBot);
+      ctx.closePath();
+      ctx.fillStyle = fill;
       ctx.fill();
-      ctx.fillStyle = '#fff3c4';
-      ctx.beginPath();
-      ctx.arc(laneX(s.lane) - 3, s.y - 3, 3, 0, Math.PI * 2);
-      ctx.fill();
     }
+    arch(xl, xr, top, gy, '#8a5a2b');
+    var inx = 0.14 * s;
+    arch(xl + inx, xr - inx, top + inx, gy, '#f7f1e3');
+    ctx.fillStyle = '#f6c945';
+    ctx.beginPath();
+    ctx.arc(xr - 0.34 * s, gy - 1.0 * s, Math.max(2, 0.08 * s), 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-    if (G.door) {
-      var d = G.door;
-      ctx.fillStyle = '#8a5a2b';
-      ctx.fillRect(W * 0.12, d.y - 46, W * 0.76, 84);
-      ctx.fillStyle = '#a9713a';
-      ctx.fillRect(W * 0.12 + 6, d.y - 40, W * 0.76 - 12, 72);
-      ctx.fillStyle = '#f6c945';
-      ctx.beginPath();
-      ctx.arc(W * 0.78, d.y - 4, 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    for (var i = 0; i < G.gates.length; i++) {
-      var g = G.gates[i];
-      ctx.fillStyle = '#e2603c';
-      ctx.fillRect(6, g.y - 12, W - 12, 24);
-      ctx.fillStyle = '#f7a58c';
-      ctx.fillRect(6, g.y - 12, W - 12, 6);
-      ctx.fillStyle = '#c94a29';
-      ctx.fillRect(6, g.y + 6, W - 12, 6);
-    }
+  function drawFog() {
+    var g = ctx.createLinearGradient(0, HZ - 2, 0, HZ + H * 0.17);
+    g.addColorStop(0, 'rgba(234,246,253,.92)');
+    g.addColorStop(1, 'rgba(234,246,253,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, HZ - 2, W, H * 0.17 + 2);
+  }
 
-    // player
-    var bob = Math.sin(G.travel / 40) * 2;
-    var px = G.px, pyy = py + bob;
-    ctx.fillStyle = G.flash > 0 ? (G.flashOk ? '#1aa457' : '#d9534f') : '#16a34a';
-    roundRect(px - 17, pyy - 26, 34, 46, 12);
+  function drawPlayer() {
+    var s = sz(ZP), gy = gY(ZP), x = pX(G.px, ZP);
+    var bob = Math.sin(G.travel * 2.4) * 0.02;
+    var pw = 0.40 * s, ph = 0.60 * s;
+    ctx.fillStyle = 'rgba(30,60,45,.16)';
+    ctx.beginPath();
+    ctx.ellipse(x, gy + 0.02 * s, pw * 0.58, pw * 0.20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    var body = G.flash > 0 ? (G.flashOk ? '#1aa457' : '#d9534f') : '#16a34a';
+    roundRect(x - pw / 2, gy - ph - bob * s, pw, ph, pw * 0.42);
+    ctx.fillStyle = body;
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.22)';
+    roundRect(x - pw / 2 + pw * 0.12, gy - ph - bob * s + ph * 0.10, pw * 0.28, ph * 0.55, pw * 0.14);
     ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.arc(px - 6, pyy - 12, 4.2, 0, Math.PI * 2);
-    ctx.arc(px + 6, pyy - 12, 4.2, 0, Math.PI * 2);
+    ctx.arc(x - pw * 0.19, gy - ph * 0.66 - bob * s, pw * 0.13, 0, Math.PI * 2);
+    ctx.arc(x + pw * 0.19, gy - ph * 0.66 - bob * s, pw * 0.13, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#123';
     ctx.beginPath();
-    ctx.arc(px - 6, pyy - 12, 2, 0, Math.PI * 2);
-    ctx.arc(px + 6, pyy - 12, 2, 0, Math.PI * 2);
+    ctx.arc(x - pw * 0.19, gy - ph * 0.66 - bob * s, pw * 0.06, 0, Math.PI * 2);
+    ctx.arc(x + pw * 0.19, gy - ph * 0.66 - bob * s, pw * 0.06, 0, Math.PI * 2);
     ctx.fill();
+  }
 
-    ctx.fillStyle = 'rgba(22,163,74,.18)';
-    ctx.beginPath();
-    ctx.ellipse(px, pyy + 24, 20, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    drawSky();
+    drawGround();
+    drawFog();
+
+    var items = [];
+    var i;
+    for (i = 0; i < G.coins.length; i++) items.push({ z: G.coins[i].z, kind: 'coin', o: G.coins[i] });
+    for (i = 0; i < G.gates.length; i++) items.push({ z: G.gates[i].z, kind: 'gate', o: G.gates[i] });
+    if (G.door) items.push({ z: G.door.z, kind: 'door', o: G.door });
+    items.sort(function (a, b) { return b.z - a.z; });
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.kind === 'coin') drawCoin(it.o);
+      else if (it.kind === 'gate') drawGate(it.o);
+      else drawDoor(it.o);
+    }
+    drawPlayer();
   }
 
   function roundRect(x, y, w, h, r) {
@@ -876,7 +995,7 @@ var GAME = (function () {
     setTimeout(function () {
       el.qPanel.hidden = true;
       if (G.lives <= 0) { gameOver(); return; }
-      G.gates = G.gates.filter(function (g) { return g.y < H * 0.78 - 40; });
+      G.gates = G.gates.filter(function (g) { return g.z > ZP + 0.9; });
       G.state = 'run';
       last = 0;
       raf = requestAnimationFrame(loop);
@@ -886,6 +1005,7 @@ var GAME = (function () {
   function doorAsk() {
     G.state = 'door';
     G.doorTries = 0;
+    if (G.door) G.door.z = 3.4;
     cancelAnimationFrame(raf);
     draw();
     el.door.hidden = false;
