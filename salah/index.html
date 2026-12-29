@@ -558,36 +558,70 @@ var GAME = (function () {
     return [t.slice(0, i).trim(), t.slice(i).trim()];
   }
 
+  /* gates use short, well-known adhkar only: head + its real ending */
+  var GATES = [
+    { q: 'سبحان الله وبحمده', a: 'سبحان الله العظيم' },
+    { q: 'لا إله إلا الله وحده', a: 'لا شريك له' },
+    { q: 'الحمد لله', a: 'رب العالمين' },
+    { q: 'أستغفر الله', a: 'ربي وأتوب إليه' },
+    { q: 'ربنا آتنا في الدنيا حسنة', a: 'وفي الآخرة حسنة وقنا عذاب النار' },
+    { q: 'اللهم صل وسلم', a: 'على نبينا محمد' },
+    { q: 'سبحان الله والحمد لله', a: 'ولا إله إلا الله والله أكبر' },
+    { q: 'لا حول ولا قوة', a: 'إلا بالله' },
+    { q: 'حسبي الله', a: 'ونعم الوكيل' },
+    { q: 'اللهم إني أسألك', a: 'العفو والعافية' },
+    { q: 'بسم الله', a: 'الرحمن الرحيم' },
+    { q: 'اللهم اغفر لي', a: 'وارحمني' },
+    { q: 'لا إله إلا أنت سبحانك', a: 'إني كنت من الظالمين' },
+    { q: 'اللهم إني أعوذ بك', a: 'من الهم والحزن' },
+    { q: 'أعوذ بكلمات الله التامات', a: 'من شر ما خلق' },
+    { q: 'اللهم بارك لنا فيه', a: 'وزدنا منه' },
+    { q: 'رضيت بالله ربا', a: 'وبالإسلام دينا وبمحمد نبيا' },
+    { q: 'أشهد أن لا إله إلا الله', a: 'وأشهد أن محمدا رسول الله' },
+    { q: 'اللهم إني أسألك الجنة', a: 'وأعوذ بك من النار' },
+    { q: 'الله أكبر كبيرا', a: 'والحمد لله كثيرا' },
+    { q: 'ربنا تقبل منا', a: 'إنك أنت السميع العليم' },
+    { q: 'اللهم إني أسألك علما نافعا', a: 'ورزقا طيبا وعملا متقبلا' }
+  ];
+
+  function wordsArr(t) { return normAr(t).split(' ').filter(Boolean); }
+
   function makeQuestion() {
-    if (!pool.length) return null;
-    var tries = 0, q = null;
-    while (tries++ < 30) {
-      var a = Math.floor(Math.random() * pool.length);
-      var parts = splitAt(pool[a]);
-      var head = parts[0], tail = parts[1];
-      if (head.length < 18 || tail.length < 12) continue;
-      var correct = shorten(tail, 62);
-      var wrongs = [];
-      var guard = 0;
-      while (wrongs.length < 2 && guard++ < 60) {
-        var b = Math.floor(Math.random() * pool.length);
-        if (b === a) continue;
-        var tailB = splitAt(pool[b])[1];
-        if (!cleanStart(tailB)) continue;
-        var w = shorten(tailB, 62);
-        if (!w || w === correct || wrongs.indexOf(w) >= 0) continue;
-        wrongs.push(w);
-      }
-      if (wrongs.length < 2) continue;
-      var opts = [{ t: correct, ok: true }, { t: wrongs[0], ok: false }, { t: wrongs[1], ok: false }];
-      for (var i = opts.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp;
-      }
-      q = { head: head, opts: opts, correct: correct };
-      break;
+    if (!GATES.length) return null;
+    if (!G.usedGates) G.usedGates = [];
+    if (G.usedGates.length >= GATES.length) G.usedGates = [];
+    var a = -1, guard = 0;
+    do { a = Math.floor(Math.random() * GATES.length); } while (G.usedGates.indexOf(a) >= 0 && guard++ < 60);
+    G.usedGates.push(a);
+    var item = GATES[a];
+    var cw = wordsArr(item.a);
+    var cands = [], b, w, bw, k, shared;
+    for (b = 0; b < GATES.length; b++) {
+      if (b === a) continue;
+      w = GATES[b].a;
+      if (item.q.indexOf(w) >= 0 || w.indexOf(item.q) >= 0) continue;
+      bw = wordsArr(w);
+      shared = false;
+      for (k = 0; k < bw.length; k++) if (cw.indexOf(bw[k]) >= 0) { shared = true; break; }
+      if (!shared) cands.push(w);
     }
-    return q;
+    if (!G.usedWrongs) G.usedWrongs = [];
+    var fresh = cands.filter(function (x) { return G.usedWrongs.indexOf(x) < 0; });
+    if (fresh.length < 2) { G.usedWrongs = []; fresh = cands; }
+    var wrongs = [];
+    while (wrongs.length < 2 && fresh.length) {
+      var pick = Math.floor(Math.random() * fresh.length);
+      wrongs.push(fresh[pick]);
+      fresh.splice(pick, 1);
+    }
+    if (wrongs.length < 2) return null;
+    G.usedWrongs.push(wrongs[0], wrongs[1]);
+    var opts = [{ t: item.a, ok: true }, { t: wrongs[0], ok: false }, { t: wrongs[1], ok: false }];
+    for (var i = opts.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp;
+    }
+    return { head: item.q, opts: opts, correct: item.a };
   }
 
   function resize() {
