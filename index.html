@@ -3330,8 +3330,8 @@ const KC_SECRET='A6E1DFF5E2BE8B2E';
 /* OWNER VAULT CODE: credits 20,000,000 coins.
    Once per device (localStorage) and once per signed-in account (users/{uid}.vaultUsed).
    Works signed in (Firestore balance) and signed out (device balance). */
-const KC_VAULT={code:'KC-8H3RQ-6ZN2W',coins:20000000};
-function kcVaultMatch(typed){return String(typed||'').replace(/-/g,'')===KC_VAULT.code.replace(/-/g,'');}
+const KC_VAULTS=[{code:'KC-8H3RQ-6ZN2W',coins:20000000},{code:'KC-6QJ4T-8WZK3',coins:80000000}];
+function kcVault(typed){const n=String(typed||'').replace(/-/g,'').toUpperCase();for(let i=0;i<KC_VAULTS.length;i++){if(n===KC_VAULTS[i].code.replace(/-/g,''))return KC_VAULTS[i];}return null;}
 const KC_B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const KC_PACKS={A:{coins:60,egp:50},B:{coins:100,egp:80},C:{coins:1000,egp:480},D:{coins:1000000,egp:50000}};
 function kcNum(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
@@ -3397,17 +3397,19 @@ function doRedeem(){
   const raw=((inp&&inp.value)||'').trim();
   if(!raw){rwMsg(t('rEmpty'),false);SFX.click();return false;}
   const typed=raw.toUpperCase().replace(/\s+/g,'');
-  if(kcVaultMatch(typed)){
-    if(usedCodes.indexOf(typed)>=0){rwMsg(t('rUsed'),false);SFX.click();return false;}
+  const vault=kcVault(typed);
+  if(vault){
+    const vkey=String(typed).replace(/-/g,'');
+    if(usedCodes.indexOf(typed)>=0||usedCodes.indexOf(vkey)>=0){rwMsg(t('rUsed'),false);SFX.click();return false;}
     if(fbOn&&fbUser){
       /* signed-in balance lives on the server and the client may not write it:
          never claim success here, tell the player where the code is counted */
       rwMsg('الكود ده بيتحسب على الجهاز. اطلع من الحساب الأول وبعدين اكتبه.',false);
       SFX.click();return false;
     }
-    usedCodes.push(typed);coins+=KC_VAULT.coins;save();refreshShop();renderRedeem();
+    usedCodes.push(vkey);coins+=vault.coins;save();refreshShop();renderRedeem();
     if(inp)inp.value='';
-    rwMsg(t('rOkPre')+KC_VAULT.coins+t('rOkPost'),true);SFX.pickup();
+    rwMsg(t('rOkPre')+vault.coins+t('rOkPost'),true);SFX.pickup();
     return true;
   }
   const p=kcParse(raw);
