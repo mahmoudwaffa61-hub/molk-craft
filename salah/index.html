@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f9">
+<title>نظم صلاتك</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{height:100%}
+  body{
+    margin:0;min-height:100%;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+    background:#f4f6f9;color:#16202e;
+    -webkit-user-select:none;user-select:none;
+    padding:18px 16px calc(22px + env(safe-area-inset-bottom));
+  }
+  .view{display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto}
+  .view[hidden]{display:none}
+
+  .head{display:flex;flex-direction:column;gap:3px;padding:0 4px}
+  .title{font-size:19px;font-weight:700}
+  .date{font-size:13px;color:#8b97a8}
+  .headRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .cityChip{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid #e4e9f0;border-radius:99px;padding:4px 11px;font:inherit;font-size:12px;color:#0d7a44;font-weight:700;cursor:pointer}
+  .cityChip .chev2{font-size:13px;color:#9aa6b6}
+  .cityList{display:flex;flex-direction:column;gap:8px}
+  .cityRow{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e4e9f0;border-radius:14px;padding:13px 16px;font:inherit;font-size:16px;color:#16202e;cursor:pointer;width:100%;text-align:start}
+  .cityRow.on{border-color:#bfe3cb;background:#eef8f1;color:#0d7a44;font-weight:700}
+
+  .card{background:#fff;border:1px solid #e4e9f0;border-radius:18px;padding:13px 15px}
+
+  .daily{padding:13px 15px 11px}
+  .dailyHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .dailyTitle{font-size:13px;font-weight:700;color:#0d7a44}
+  .dailyTag{font-size:11px;color:#9aa6b6;background:#f2f5f8;border-radius:99px;padding:3px 9px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dailyText{
+    font-size:15.5px;line-height:1.9;color:#1d2734;
+    max-height:28vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding-inline-end:2px;
+  }
+  .dailySrc{font-size:11px;color:#9aa6b6;margin-top:8px;border-top:1px dashed #e9eef4;padding-top:7px}
+  .dailySrc:empty{display:none}
+
+  .todayTop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .count{font-size:32px;font-weight:800;line-height:1;color:#0d7a44;font-variant-numeric:tabular-nums}
+  .count .of{font-size:14px;font-weight:600;color:#9aa6b6;margin-inline-start:6px}
+  .todayLabel{font-size:13px;color:#8b97a8}
+  .bar{height:8px;border-radius:99px;background:#edf0f5;margin-top:11px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;background:#16a34a;transition:width .25s ease}
+  .complete{font-size:12px;color:#0d7a44;margin-top:9px;visibility:hidden}
+
+  .prayers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .row{
+    display:flex;align-items:center;gap:10px;min-height:60px;padding:0 15px;
+    background:#fff;border:1px solid #e4e9f0;border-radius:16px;cursor:pointer;
+    transition:background .15s ease,border-color .15s ease;
+  }
+  .row .name{flex:1;font-size:19px;font-weight:600;transition:color .15s}
+  .row .time{font-size:13px;color:#8792a3;font-variant-numeric:tabular-nums}
+  .row .check{
+    width:30px;height:30px;border-radius:50%;border:2px solid #d9e0ea;background:#fff;
+    display:grid;place-items:center;font-size:15px;font-weight:700;color:transparent;
+    transition:background .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .row.done{background:#eef8f1;border-color:#bfe3cb}
+  .row.done .name{color:#0d7a44}
+  .row.done .check{background:#16a34a;border-color:#16a34a;color:#fff}
+
+  .week{padding:12px 10px 10px}
+  .weekTitle{font-size:12px;color:#9aa6b6;margin:0 6px 9px}
+  .weekGrid{display:flex;gap:3px;justify-content:space-between}
+  .wcell{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 0;border-radius:11px}
+  .wcell .d{font-size:12px;color:#8b97a8;font-variant-numeric:tabular-nums}
+  .wcell .dots{display:flex;gap:3px}
+  .wcell .dot{width:5px;height:5px;border-radius:50%;background:#e2e7ef;display:block}
+  .wcell .dot.on{background:#16a34a}
+  .wcell.today{background:#f0f7f2}
+  .wcell.today .dot{background:#cfd9e6}
+  .wcell.today .dot.on{background:#16a34a}
+  .wcell.today .d{color:#0d7a44;font-weight:800}
+
+  .navCard{
+    display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e4e9f0;border-radius:16px;
+    padding:14px 16px;font:inherit;color:inherit;text-align:start;cursor:pointer;width:100%;
+  }
+  .navCard .ic{width:34px;height:34px;border-radius:10px;background:#eef8f1;display:grid;place-items:center;color:#0d7a44;font-size:16px}
+  .navCard .lbl{flex:1;font-size:16px;font-weight:600}
+  .navCard .num{font-size:12px;color:#9aa6b6;font-variant-numeric:tabular-nums}
+  .navCard .chev{color:#c3ccd8;font-size:16px}
+
+  .twoBtn{display:flex;gap:10px}
+  .bigBtn{
+    flex:1;background:#fff;border:1px solid #e4e9f0;border-radius:16px;padding:15px 10px;font:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;color:#16202e;
+  }
+  .bigBtn .b1{font-size:16px;font-weight:700}
+  .bigBtn .b2{font-size:11px;color:#9aa6b6}
+  .bigBtn:active,.navCard:active,.row:active{transform:scale(.995)}
+
+  .subhead{display:flex;align-items:center;gap:10px;padding:2px 4px 2px 0}
+  .back{
+    background:#fff;border:1px solid #e4e9f0;border-radius:12px;padding:8px 14px;font:inherit;font-size:14px;
+    color:#16202e;cursor:pointer;
+  }
+  .subtitle{font-size:17px;font-weight:700}
+
+  .dialWrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0 0}
+  .dial{position:relative;width:min(78vw,300px);aspect-ratio:1;border-radius:50%;background:#fff;border:1px solid #e4e9f0;box-shadow:0 2px 10px rgba(20,40,70,.05)}
+  .dialFace{position:absolute;inset:0;border-radius:50%;transition:transform .08s linear}
+  .dialFace span{position:absolute;font-size:12px;color:#9aa6b6;transform:translate(-50%,-50%)}
+  .dialFace .cn{top:11%;left:50%}
+  .dialFace .ce{top:50%;left:89%}
+  .dialFace .cs{top:89%;left:50%}
+  .dialFace .cw{top:50%;left:11%}
+  .dialFace .tick{width:1px;height:7px;background:#dfe5ee;font-size:0}
+  .needle{
+    position:absolute;left:50%;top:50%;width:0;height:0;
+    transform-origin:50% 100%;
+    border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:120px solid #0f9d47;
+    margin-left:-10px;margin-top:-120px;
+    transition:transform .08s linear;
+    box-shadow:none;
+  }
+  .dialCenter{position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;background:#16a34a;transform:translate(-50%,-50%);border:3px solid #fff;box-shadow:0 0 0 1px #e4e9f0}
+
+  .view-full{min-height:calc(100vh - 40px)}
+  .qGuideBar{background:#fff;border:1px solid #e4e9f0;border-radius:16px;padding:12px 14px;text-align:center}
+  .camMsg{background:#fff7ed;border:1px solid #fbd7a5;border-radius:16px;padding:11px 13px;display:flex;flex-direction:column;gap:7px}
+  .camMsg[hidden]{display:none}
+  .camMsgMain{font-size:15px;font-weight:800;color:#8a4b06;text-align:center}
+  .camMsgSub{font-size:12px;color:#a9762f;text-align:center;line-height:1.6}
+  .camMsgSub:empty{display:none}
+  .camRetry{background:#fff;border:1px solid #f0c68a;border-radius:12px;padding:9px 16px;font:inherit;font-size:14px;font-weight:700;color:#8a4b06;cursor:pointer;align-self:center;min-width:130px}
+  .stage{position:relative;flex:1;min-height:320px;border-radius:26px;overflow:hidden;background:#fff;border:1px solid #e4e9f0}
+  #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0b0f14}
+  .stage .dial{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(74%,280px);height:auto;aspect-ratio:1;background:rgba(255,255,255,.92);box-shadow:none}
+  .stage:not(.cam-on) .dial{width:min(84%,330px)}
+  .stage.cam-on .dial{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.85)}
+  .stage.cam-on .dialFace span{color:#26303d;text-shadow:0 1px 3px rgba(255,255,255,.9)}
+  .okBadge{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.55);
+    width:104px;height:104px;border-radius:50%;background:#16a34a;color:#fff;
+    display:grid;place-items:center;font-size:56px;font-weight:700;
+    opacity:0;transition:opacity .16s ease,transform .16s ease;pointer-events:none;
+    box-shadow:0 10px 28px rgba(22,163,74,.4),0 0 0 5px #fff;
+  }
+  .okBadge.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .qGuide{font-size:19px;font-weight:800;color:#16202e;text-align:center;line-height:1.5;min-height:28px}
+  .qGuide.ok{color:#0d7a44}
+  .qBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .qNote{font-size:12px;color:#9aa6b6;text-align:center;max-width:300px;margin:0 auto;line-height:1.7;min-height:16px}
+  .qDeg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:14px;font-weight:800;color:#0d7a44;background:rgba(255,255,255,.9);border-radius:99px;padding:5px 14px;font-variant-numeric:tabular-nums}
+  .stage.cam-on .qDeg{box-shadow:0 2px 10px rgba(10,30,20,.12)}
+  .qHint{font-size:13px;color:#8b97a8;text-align:center;max-width:280px;line-height:1.8}
+  .qOk{color:#0d7a44;font-weight:700}
+  .locBtn{background:#fff;border:1px solid #e4e9f0;border-radius:14px;padding:11px 18px;font:inherit;font-size:14px;cursor:pointer;color:#16202e}
+
+  .item{padding:14px 16px}
+  .itemTag{font-size:11px;color:#0d7a44;background:#eef8f1;border-radius:99px;padding:3px 9px;display:inline-block;margin-bottom:8px}
+  .itemText{font-size:16px;line-height:2;color:#1d2734}
+  .itemSrc{font-size:11px;color:#9aa6b6;margin-top:9px;border-top:1px dashed #e9eef4;padding-top:7px}
+  .itemSrc:empty{display:none}
+  .listNote{font-size:12px;color:#9aa6b6;text-align:center;padding:6px 0 2px}
+</style>
+</head>
+<body>
+
+<section class="view" id="view-home">
+  <div class="head">
+    <div class="title">نظم صلاتك</div>
+    <div class="headRow">
+      <div class="date" id="dateLine">—</div>
+      <button class="cityChip" id="btnCity"><span id="cityName">الزقازيق</span><span class="chev2">⌄</span></button>
+    </div>
+  </div>
+
+  <div class="card daily" id="dailyDua"></div>
+  <div class="card daily" id="dailyDhikr"></div>
+
+  <div class="card">
+    <div class="todayTop">
+      <div class="count"><span id="doneCount">0</span><span class="of">من 5</span></div>
+      <div class="todayLabel">صلوات النهارده</div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="complete" id="completeLine">النهارده كامل ✓</div>
+  </div>
+
+  <ul class="prayers" id="prayers"></ul>
+
+  <div class="card week">
+    <div class="weekTitle">آخر 7 أيام</div>
+    <div class="weekGrid" id="weekGrid"></div>
+  </div>
+
+  <button class="navCard" id="btnQibla">
+    <span class="ic">⌖</span>
+    <span class="lbl">القبلة</span>
+    <span class="num" id="qiblaMini">—</span>
+    <span class="chev">‹</span>
+  </button>
+
+  <div class="twoBtn">
+    <button class="bigBtn" id="btnDuas"><span class="b1">الأدعية</span><span class="b2">100 دعاء</span></button>
+    <button class="bigBtn" id="btnAdhkar"><span class="b1">الأذكار</span><span class="b2">100 ذكر</span></button>
+  </div>
+</section>
+
+<section class="view view-full" id="view-qibla" hidden>
+  <div class="subhead">
+    <button class="back" id="backQibla">رجوع</button>
+    <div class="subtitle">القبلة</div>
+  </div>
+  <div class="qGuideBar"><div class="qGuide" id="qGuide">—</div></div>
+  <div class="camMsg" id="camMsg" hidden>
+    <div class="camMsgMain" id="camMsgMain"></div>
+    <div class="camMsgSub" id="camMsgSub"></div>
+    <button class="camRetry" id="camRetry">جرّب تاني</button>
+  </div>
+  <div class="stage" id="stage">
+    <video id="cam" playsinline muted autoplay hidden></video>
+    <div class="dial" id="dial">
+      <div class="dialFace" id="dialFace">
+        <span class="cn">شمال</span><span class="ce">شرق</span><span class="cs">جنوب</span><span class="cw">غرب</span>
+      </div>
+      <div class="needle" id="needle"></div>
+      <div class="dialCenter"></div>
+    </div>
+    <div class="okBadge" id="okBadge">✓</div>
+    <div class="qDeg" id="qDeg">—</div>
+  </div>
+</section>
+
+<section class="view" id="view-city" hidden>
+  <div class="subhead">
+    <button class="back" id="backCity">رجوع</button>
+    <div class="subtitle">المدينة</div>
+  </div>
+  <div class="cityList" id="cityList"></div>
+</section>
+
+<section class="view" id="view-list" hidden>
+  <div class="subhead">
+    <button class="back" id="backList">رجوع</button>
+    <div class="subtitle" id="listTitle"></div>
+  </div>
+  <div id="listBody" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div class="listNote" id="listNote"></div>
+</section>
+
+<script>// Salah tracker core logic (pure, testable). Stored shape:
+// { v:1, days: { "2026-12-29": [1,0,1,0,0] } }  // 5 flags, order = الفجر..العشاء
+const PRAYERS = ["الفجر","الظهر","العصر","المغرب","العشاء"];
+const KEY = "salah-tracker-v1";
+
+function dayKey(d){
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const dd = String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${dd}`;
+}
+function emptyState(){ return { v:1, days:{} }; }
+function getDay(state, key){
+  const a = state.days[key];
+  return Array.isArray(a) && a.length === 5 ? a.map(x=>x?1:0) : [0,0,0,0,0];
+}
+function toggle(state, key, i){
+  const next = JSON.parse(JSON.stringify(state));
+  const a = getDay(next, key);
+  a[i] = a[i] ? 0 : 1;
+  next.days[key] = a;
+  return next;
+}
+function countDay(state, key){ return getDay(state,key).reduce((s,x)=>s+x,0); }
+// last n days ending at ref (inclusive), oldest first
+function lastDays(ref, n){
+  const out = [];
+  for(let i=n-1;i>=0;i--){
+    const d = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - i);
+    out.push({ date:d, key:dayKey(d) });
+  }
+  return out;
+}
+function weekStats(state, ref){
+  const days = lastDays(ref,7).map(d=>({ ...d, done:countDay(state,d.key) }));
+  const total = days.reduce((s,d)=>s+d.done,0);
+  const full = days.filter(d=>d.done===5).length;
+  // current streak of days with all 5, counting back from today (today counts only if complete)
+  let streak = 0;
+  for(let i=days.length-1;i>=0;i--){ if(days[i].done===5) streak++; else break; }
+  return { days, total, full, streak };
+}
+if (typeof module !== "undefined") module.exports = { PRAYERS, KEY, dayKey, emptyState, getDay, toggle, countDay, lastDays, weekStats };
+</script>
+<script>/* Prayer time calculation (Egyptian General Authority of Survey).
+   Pure JS, no DOM, no network. Ported from the standard solar-position method. */
+var CALC = (function () {
+  var D2R = Math.PI / 180;
+  function sin(d) { return Math.sin(d * D2R); }
+  function cos(d) { return Math.cos(d * D2R); }
+  function tan(d) { return Math.tan(d * D2R); }
+  function arcsin(x) { return Math.asin(x) / D2R; }
+  function arccos(x) { return Math.acos(x) / D2R; }
+  function arctan2(y, x) { return Math.atan2(y, x) / D2R; }
+  function arccot(x) { return Math.atan(1 / x) / D2R; }
+  function fix(a, b) { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; }
+  function fixAngle(a) { return fix(a, 360); }
+  function fixHour(a) { return fix(a, 24); }
+
+  var FAJR_ANGLE = 19.5;   // Egyptian General Authority of Survey
+  var ISHA_ANGLE = 17.5;
+  var ASR_FACTOR = 1;      // Shafi'i
+  var RISE_SET_ANGLE = 0.833;
+
+  function julian(y, m, d) {
+    if (m <= 2) { y -= 1; m += 12; }
+    var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+  }
+  function sunPos(jd) {
+    var D = jd - 2451545.0;
+    var g = fixAngle(357.529 + 0.98560028 * D);
+    var q = fixAngle(280.459 + 0.98564736 * D);
+    var L = fixAngle(q + 1.915 * sin(g) + 0.020 * sin(2 * g));
+    var e = 23.439 - 0.00000036 * D;
+    var RA = fixHour(arctan2(cos(e) * sin(L), cos(L)) / 15);
+    return { decl: arcsin(sin(e) * sin(L)), eqt: q / 15 - RA };
+  }
+  function midDay(jd) { return fixHour(12 - sunPos(jd).eqt); }
+  function sunAngleTime(angle, jd, dir, lat) {
+    var d = sunPos(jd).decl;
+    var noon = midDay(jd);
+    var t = (1 / 15) * arccos((-sin(angle) - sin(d) * sin(lat)) / (cos(d) * cos(lat)));
+    return noon + dir * t;
+  }
+  function asrTime(jd, lat) {
+    var d = sunPos(jd).decl;
+    var angle = -arccot(ASR_FACTOR + tan(Math.abs(lat - d)));
+    return sunAngleTime(angle, jd, 1, lat);
+  }
+
+  /* UTC hours-of-day for each prayer, for local civil date y-m-d at lat/lng */
+  function hoursUTC(y, m, d, lat, lng) {
+    var jd = julian(y, m, d) - lng / (15 * 24);
+    var t = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, sunset: 18, maghrib: 18, isha: 18 };
+    for (var i = 0; i < 3; i++) {
+      t = {
+        fajr: sunAngleTime(FAJR_ANGLE, jd + t.fajr / 24, -1, lat),
+        sunrise: sunAngleTime(RISE_SET_ANGLE, jd + t.sunrise / 24, -1, lat),
+        dhuhr: midDay(jd + t.dhuhr / 24),
+        asr: asrTime(jd + t.asr / 24, lat),
+        sunset: sunAngleTime(RISE_SET_ANGLE, jd + t.sunset / 24, 1, lat),
+        maghrib: sunAngleTime(RISE_SET_ANGLE, jd + t.maghrib / 24, 1, lat),
+        isha: sunAngleTime(ISHA_ANGLE, jd + t.isha / 24, 1, lat)
+      };
+    }
+    var out = {};
+    for (var k in t) out[k] = t[k] - lng / 15;
+    return out;
+  }
+
+  /* Date objects (instants) for the five prayers + sunrise */
+  function times(y, m, d, lat, lng) {
+    var h = hoursUTC(y, m, d, lat, lng);
+    var base = Date.UTC(y, m - 1, d);
+    var out = {};
+    for (var k in h) out[k] = new Date(base + Math.round(h[k] * 3600000));
+    return out;
+  }
+
+  /* Egypt offset fallback if Intl timezone data is unavailable */
+  function egyptOffsetHours(date) {
+    var y = date.getUTCFullYear();
+    // DST: last Friday of April 00:00 local until last Thursday of October 24:00
+    function lastDow(year, month, dow) {
+      var d = new Date(Date.UTC(year, month, 0)); // last day of month
+      while (d.getUTCDay() !== dow) d.setUTCDate(d.getUTCDate() - 1);
+      return d.getUTCDate();
+    }
+    var apr = lastDow(y, 4, 5), oct = lastDow(y, 10, 4);
+    var start = Date.UTC(y, 3, apr, 0, 0) - 2 * 3600000;
+    var end = Date.UTC(y, 9, oct, 24, 0) - 3 * 3600000;
+    var t = date.getTime();
+    return (t >= start && t < end) ? 3 : 2;
+  }
+
+  function clockInEgypt(date, roundToMinute) {
+    try {
+      var f = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      });
+      var p = f.formatToParts(date), h = null, mi = null;
+      for (var i = 0; i < p.length; i++) {
+        if (p[i].type === 'hour') h = parseInt(p[i].value, 10);
+        if (p[i].type === 'minute') mi = parseInt(p[i].value, 10);
+      }
+      if (h !== null && mi !== null) return roundToMinute ? bump(h, mi, date) : { h: h, m: mi };
+    } catch (e) { /* fall through */ }
+    var ms = date.getTime() + egyptOffsetHours(date) * 3600000;
+    var u = new Date(ms);
+    var f = { h: u.getUTCHours(), m: u.getUTCMinutes() };
+    return roundToMinute ? bump(f.h, f.m, date) : f;
+  }
+
+  /* nearest minute, the convention prayer-time tables use */
+  function bump(h, m, date) {
+    var sec = date.getUTCSeconds() + date.getUTCMilliseconds() / 1000;
+    if (sec >= 30) { m += 1; if (m === 60) { m = 0; h = (h + 1) % 24; } }
+    return { h: h, m: m };
+  }
+
+  function label(date) {
+    var c = clockInEgypt(date, true);
+    var h12 = c.h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + (c.m < 10 ? '0' + c.m : c.m) + (c.h < 12 ? ' ص' : ' م');
+  }
+
+  return { hoursUTC: hoursUTC, times: times, clockInEgypt: clockInEgypt, label: label, egyptOffsetHours: egyptOffsetHours };
+})();
+if (typeof module !== 'undefined') module.exports = CALC;
+</script>
+<script>var DAILY={"adhkar": [{"c": "أذكار الاستيقاظ من النوم", "t": "الحَمْدُ لله الذِي أحْيَانا بَعْدَ مَا أمَاتَنَا وإلَيْهِ النَشُور", "s": ""}, {"c": "أذكار الاستيقاظ من النوم", "t": "الحَمْدُ لله الذِي عَافَانِي في جَسَدِي ورَدَّ عَلَيَّ رُوحِي، وأَذِنَ لي بِذِكْرهِ", "s": ""}, {"c": "أذكار الاستيقاظ من النوم", "t": "قال رسول الله صلى الله عليه وسلم مَنْ تَعَارَ مِنَ اللَّيْل فقال حين يستيقظ : لا إلَهَ إلاَّ الله وحْدَهُ لا شَرِيكَ لَهُ، لَهُ المُلْكُ ولَهُ الحَمْدُ وهُوَ على كلِّ شيءٍ قَدير،سُبْحانَ الله والحَمْدُ لله ولا إله إلا الله والله أكبر ولا حَولَ ولا قُوةَ إلا بالله العلي العظيم ثم دعا: اللَّهُمَّ اغْفِرْ لي، غُفِرَ له ، قال الوليد: أو قال: دعا استُجيبَ لهُ، فإن قام فتوضأَ ثم صَلّى قُبِلَتْ صَلاتُهُ", "s": "البخاري مع الفتح 11/ 113 ومسلم 4/ 2083"}, {"c": "أذكار الاستيقاظ من النوم", "t": "{إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالأَرْضِ وَاخْتِلاَفِ اللَّيْلِ وَالنَّهَارِ لآيَاتٍ لِّأُوْلِي الألْبَابِ الَّذِينَ يَذْكُرُونَ اللّهَ قِيَاماً وَقُعُوداً وَعَلَىَ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِي خَلْقِ السَّمَاوَاتِ وَالأَرْضِ رَبَّنَا مَا خَلَقْتَ هَذا بَاطِلاً سُبْحَانَكَ فَقِنَا عَذَابَ النَّارِ رَبَّنَا إِنَّكَ مَن تُدْخِلِ النَّارَ فَقَدْ أَخْزَيْتَهُ وَمَا لِلظَّالِمِينَ مِنْ أَنصَارٍ رَّبَّنَا إِنَّنَا سَمِعْنَا مُنَادِياً يُنَادِي لِلإِيمَانِ أَنْ آمِنُواْ بِرَبِّكُمْ فَآمَنَّا رَبَّنَا فَاغْفِرْ لَنَا ذُنُوبَنَا وَكَفِّرْ عَنَّا سَيِّئَاتِنَا وَتَوَفَّنَا مَعَ الأبْرَارِ رَبَّنَا وَآتِنَا مَا وَعَدتَّنَا عَلَى رُسُلِكَ وَلاَ تُخْزِنَا يَوْمَ الْقِيَامَةِ إِنَّكَ لاَ تُخْلِفُ الْمِيعَادَ فَاسْتَجَابَ لَهُمْ رَبُّهُمْ أَنِّي لاَ أُضِيعُ عَمَلَ عَامِلٍ مِّنكُم مِّن ذَكَرٍ أَوْ أُنثَى بَعْضُكُم مِّن بَعْضٍ فَالَّذِينَ هَاجَرُواْ وَأُخْرِجُواْ مِن دِيَارِهِمْ وَأُوذُواْ فِي سَبِيلِي وَقَاتَلُواْ وَقُتِلُواْ لأُكَفِّرَنَّ عَنْهُمْ سَيِّئَاتِهِمْ وَلأُدْخِلَنَّهُمْ جَنَّاتٍ تَجْرِي مِن تَحْتِهَا الأَنْهَارُ ثَوَاباً مِّن عِندِ اللّهِ وَاللّهُ عِندَهُ حُسْنُ الثَّوَابِ لاَ يَغُرَّنَّكَ تَقَلُّبُ الَّذِينَ كَفَرُواْ فِي الْبِلاَدِ مَتَاعٌ قَلِيلٌ ثُمَّ مَأْوَاهُمْ جَهَنَّمُ وَبِئْسَ الْمِهَادُ لَكِنِ الَّذِينَ اتَّقَوْاْ رَبَّهُمْ لَهُمْ جَنَّاتٌ تَجْرِي مِن تَحْتِهَا الأَنْهَارُ خَالِدِينَ فِيهَا نُزُلاً مِّنْ عِندِ اللّهِ وَمَا عِندَ اللّهِ خَيْرٌ لِّلأَبْرَارِ وَإِنَّ مِنْ أَهْلِ الْكِتَابِ لَمَن يُؤْمِنُ بِاللّهِ وَمَا أُنزِلَ إِلَيْكُمْ وَمَا أُنزِلَ إِلَيْهِمْ خَاشِعِينَ لِلّهِ لاَ يَشْتَرُونَ بِآيَاتِ اللّهِ ثَمَناً قَلِيلاً أُوْلَـئِكَ لَهُمْ أَجْرُهُمْ عِندَ رَبِّهِمْ إِنَّ اللّهَ سَرِيعُ الْحِسَابِ يَا أَيُّهَا الَّذِينَ آمَنُواْ اصْبِرُواْ وَصَابِرُواْ وَرَابِطُواْ وَاتَّقُواْ اللّهَ لَعَلَّكُمْ تُفْلِحُونَ }", "s": "الترمذي 5/ 473 وانظر صحيح الترمذي3/144"}, {"c": "الذكر بعد الفراغ من الوضوء", "t": "أشهد أن لا إله إلا الله وحده لا شريك له ، وأشهد أن محمداً عبده ورسوله", "s": "رواه مسلم 1/ 209"}, {"c": "الذكر بعد الفراغ من الوضوء", "t": "وزاد الترمذي بعد ذكر الشهادتين :اللهم اجعلني من التوابين واجعلني من المتطهرين", "s": "الترمذي 1/ 78 وانظر صحيح الترمذي 1/ 18"}, {"c": "الذكر بعد الفراغ من الوضوء", "t": "سبحانك اللهم وبحمدك أشهد أن لا إله إلا أنت أستغفرك وأتوب إليك", "s": "النسائي في عمل اليوم والليلة ص173 وانظر إرواء الغليل 1/ 135 و2/ 94"}, {"c": "الذكر عند الخروج من المنزل", "t": "بسم الله ، توكَّلْتُ على الله ، ولا حَوْلَ ولا قُوةَ إلا بالله", "s": "أبو داود 4/ 325 والترمذي 5/ 490 وانظر صحيح الترمذي 3/ 151"}, {"c": "الذكر عند الخروج من المنزل", "t": "اللهُمَ إني أعُوذُ بِكَ أن أَضِلَّ أوْ أُضَلَّ أَوْ أزِلَّ، أو أُزَلَّ، أوْ أظلِم أوْ أُظْلَم، أوْ أَجْهَلَ أوْ يُجْهَلَ عَلَيَّ", "s": "أهل السنن وانظر صحيح الترمذي 3/ 152 وصحيح ابن ماجه 2/ 336"}, {"c": "الذكر عند الدخول المنزل", "t": "بسم الله ولجنا ،وبسم الله خرجنا ، وعلى ربنا توكلنا ، ثم ليسلم على أهله", "s": "أخرجه أبو داود 4/ 325"}, {"c": "أذكار الأذان", "t": "يقول وأنا أشهد أن لا إله إلا الله ، وحده لا شريك له ، وأن محمد عبده ورسوله ، رضيت بالله رباً ، وبمحمداً رسولاً وبالإسلام ديناً (( يقول ذلك عقب تشهد المؤذن))", "s": "مسلم 1/290"}, {"c": "أذكار الأذان", "t": "اللهم رب هذه الدعوة التامة ،والصلاة القائمة، آت محمداً الوسيلة والفضيلة، وأبعثه مقاماً محموداً الذي وعدته، [ إنك لا تخلف الميعاد ]", "s": "مسلم 1/ 288"}, {"c": "الأذكار بعد السلام من الصلاة", "t": "أستغفر الله ثلاثاً .. اللهم أنت السلام ، ومنك السلام ، تباركت يا ذا الجلال والإكرام", "s": "مسلم1/ 414"}, {"c": "الأذكار بعد السلام من الصلاة", "t": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ وَلَا مُعْطِيَ لِمَا مَنَعْتَ وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ", "s": "البخاري 1 /255 ومسلم 1 / 414"}, {"c": "الأذكار بعد السلام من الصلاة", "t": "لا إله إلا الله وحده لا شريك له،له الملك وله الحمد وهو على كل شئ قدير،لا حول ولا قوة إلا بالله،لا إله إلا الله،ولا نعبد إلا إياه ، له النعمة وله الفضل ،وله الثناء الحسن،لا إله إلا الله مخلصين له الدين ولو كره الكافرون", "s": "مسلم 1/ 415"}, {"c": "الأذكار بعد السلام من الصلاة", "t": "سبحان الله ، والحمد لله ، والله أكبر ( ثلاثاً وثلاثين ) لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد وهو على كل شيء قدير", "s": "مسلم 1/ 418من قال ذلك دبر كل صلاة غفرت خطاياه وإن كانت مثل زبد البحر مسلم 1/ 418"}, {"c": "الأذكار بعد السلام من الصلاة", "t": "بسم الله الرحمن الرحيم{ قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ} بسم الله الرحمن الرحيم {قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ مِن شَرِّ مَا خَلَقَ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ } بسم الله الرحمن الرحيم{ قُلْ أَعُوذُ بِرَبِّ النَّاسِ مَلِكِ النَّاسِ إِلَهِ النَّاسِ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ مِنَ الْجِنَّةِ وَالنَّاسِ }بعد كل صلاة مرة واحدة , وبعد صلاة المغرب والفجر ثلاث مرات", "s": "أبو داود2 /86 والنسائي 3/ 68 وانظر صحيح الترمذي 2/8 والسور الثلاث يقال لها"}, {"c": "الأذكار بعد السلام من الصلاة", "t": "{ اللّهُ لاَ إِلَـهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ }عقب كل صلاة", "s": "من القرآن الكريم"}, {"c": "الأذكار بعد السلام من الصلاة", "t": "لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد ، يحيي ويميت وهو على كل شئ قدير عشر مرات بعد صلاة المغرب والصبح", "s": "رواه الترمذي 5/515 وأحمد 4/ 227 وانظر تخريجه في زاد المعاد 1/300"}, {"c": "الأذكار بعد السلام من الصلاة", "t": "اللهم إني أسألك علماً نافعاً ، ورزقاً طيباً ، وعملاً متقبلاً بعد السلام من صلاة الفجر", "s": "ابن ماجه وغيره وانظر صحيح ابن ماجة1/ 152 ومجمع الزوائد 10/111"}, {"c": "أذكار الصباح والمساء", "t": "الحمد لله وحده ، والصلاة والسلام على من لا نبي بعده", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "أعوذ بالله من الشيطان الرجيم { اللّهُ لاَ إِلَـهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ }", "s": "من القرآن الكريم"}, {"c": "أذكار الصباح والمساء", "t": "أصبحنا وأصبح الملك لله ، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذا اليوم وخير ما بعده وأعوذ بك من شر ما في هذا اليوم وشر ما بعده ربِّ أعوذ بك من الكسل وسوء الكبر، ربَّ أعوذ بك من عذابٍ في النار وعذاب في القبر وإذا أمسي قال ذلك أيضا : أمسينا وأمسي الملك لله", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور وإذا أمسي فليقل : اللهم بك أمسينا، وبك أصبحنا، وبك نحيا وبك نموت، وإليك المصير", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "اللهم أنت ربي لا إله إلا أنت خَلَقتني وأنا عَبْدُك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت", "s": "مسلم 4/ 2088"}, {"c": "أذكار الصباح والمساء", "t": "اللهم إني أصبحت أشهدك وأشهد حملة عرشك ، وملائكتك وجميع خلقك ، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك ، وأن محمداً عبدك ورسولك ( أربع مرات )", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك ، فلك الحمد ولك الشكر", "s": "الترمذي 5/ 466 وانظر صحيح الترمذي 3/ 142"}, {"c": "أذكار الصباح والمساء", "t": "اللهم عافني في بَدَني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت .اللهم إني أعوذ بك من الكفر، والفقر، اللهم إني أعوذ بك من عذاب القبر لا إله إلا أنت ( ثلاث مرات )", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم (سبع مرات )", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي،اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يديَّ ومن خلفي وعن يميني وعن شمالي ومن فوقي وأعوذ بعظمتك أن أغتال من تحتي", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "اللهم عَالِمَ الغيب والشَّهادة، فاطر السموات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي ومن شر الشيطان وشركه وأن اقترف على نفسي سوءًا أو أجُره إلى مسلم", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "بسم الله الذي لا يضرُّ مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم ( ثلاث مرات )", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "رضيت بالله رباً ، وبالإسلام ديناً وبمحمد صلى الله عليه وسلم نبياً ( ثلاث مرات )", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كُله ولا تَكِلْني إلى نفسي طرفة عين", "s": "أبو داود 4/ 324"}, {"c": "أذكار الصباح والمساء", "t": "أصبحنا وأصبح الملك لله رب العالمين ، اللهم إني أسألك خير هذا اليوم : فتحه، ونصره ،ونوره ،وبركته، وهداه، وأعوذ بك من شر ما فيه وشر ما بعده", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "أصبحنا على فطرة الإسلام وعلى كلمة الإخلاص، وعلى دين نبيَّنا محمد صلى الله عليه وسلم وعلى ملَّة أبينا إبراهيم حنيفاً مسلماً وما كان من المشركين", "s": "أبو داود وابن ماجه وانظر صحيح ابن ماجه 2/332"}, {"c": "أذكار الصباح والمساء", "t": "من قال :سبحان الله وبحمده( مائة مرة )", "s": "الترمذي وأبو داود"}, {"c": "أذكار الصباح والمساء", "t": "لا إله إلا الله وحده لا شريك له ،له الملك وله الحمد وهو على كل شيء قدير( عشر مرات) ( أو مرة واحدة عند الكسل)", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "لا إله إلا الله وحده لا شريك له ،له الملك وله الحمد وهو على كل شيء قدير(مائة مرة إذا أصبح )", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "سبحان الله وبحمده عدد خلقهِ ورِضَا نفسِهِ وزِنُة عَرشِهِ ومِداد كلماته( ثلاث مرات إذا أصبح )", "s": "الحاكم وصححه ووافقه الذهبي 1/ 545 وانظر صحيح الترغيب والترهيب 1/273"}, {"c": "أذكار الصباح والمساء", "t": "اللهم إني أسألك علماً نافعاً ، ورزقاً طيباً ، وعملاً متقبلاً ( إذا أصبح )", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "أستغفر الله وأتوب إليه (مائة مرة في اليوم )", "s": ""}, {"c": "أذكار الصباح والمساء", "t": "أعوذ بكلمات الله التامات من شر ما خلق ( ثلاث مرات إذا أمسى)", "s": "أبو داود 4/ 322 وحسن إسناده شعيب وعبد القادر الأرناؤوط في تحقيق زاد المعاد 2/"}, {"c": "أذكار الصباح والمساء", "t": "اللهم صل وسلم على نبينا محمد (عشر مرات )", "s": ""}, {"c": "أذكار النوم", "t": "{ آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ كُلٌّ آمَنَ بِاللّهِ وَمَلآئِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لاَ نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ وَقَالُواْ سَمِعْنَا وَأَطَعْنَا غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ لاَ يُكَلِّفُ اللّهُ نَفْساً إِلاَّ وُسْعَهَا لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ رَبَّنَا لاَ تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا رَبَّنَا وَلاَ تَحْمِلْ عَلَيْنَا إِصْراً كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا رَبَّنَا وَلاَ تُحَمِّلْنَا مَا لاَ طَاقَةَ لَنَا بِهِ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا أَنتَ مَوْلاَنَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ }", "s": "من القرآن الكريم"}, {"c": "أذكار النوم", "t": "باسمك ربي وضعت جنبي وبك أرفعه إن أمسكت نفسي فارحمها، وإن أرسلتها فاحفظها بما تحفظ به عبادك الصالحين", "s": ""}, {"c": "أذكار النوم", "t": "اللهم خَلَقْتَ نفسي وأنت توفَّاها لك مماتها ومَحْياها، إن أحييتها فاحفظها وإن أمتها فاغفر لها، اللهم إني أسألك العافية", "s": "البخاري 11/ 126"}, {"c": "أذكار النوم", "t": "اللهم قني عذابك يوم تبعث عبادك ( ثلاث مرات )", "s": "رواه مسلم4/ 2083وأحمد بلفظه 2/79"}, {"c": "أذكار النوم", "t": "باسمِكَ اللهم أموت وأحيا", "s": ""}, {"c": "أذكار النوم", "t": "سبحان الله ( ثلاثاً وثلاثين ) والحمد لله ( ثلاثاً وثلاثين ) والله أكبر ( أربعاً وثلاثين )", "s": "أبو داود بلفظه 4/311 وانظر صحيح الترمذي3/ 143"}, {"c": "أذكار النوم", "t": "اللهم ربَّ السموات السبع،ورب العرش العظيم،ربنا ورب كل شيء، فالق الحب والنوى، ومُنزل التوراة والإنجيل والفرقان، أعوذ بك من شر كل شيء أنت آخذٌ بناصيته،اللهم أنت الأول فليس قبلك شيء،وأنت الآخر فليس بعدك شيء، وأنت الظاهر فليس فوقك شيء، وأنت الباطن فليس دونك شيء، اقض عنا الدَّيْنَ واغننا من الفقر", "s": "البخاري مع الفتح 11/113 ومسلم 4/ 2083"}, {"c": "أذكار النوم", "t": "الحمد لله الذي أطعمنا وسقانا وكفانا وآوانا فكم ممن لا كافي له ولا مؤوي", "s": ""}, {"c": "أذكار النوم", "t": "اللهم عالم الغيب والشهادة، فاطر السموات والأرض، رب كل شيء ومليكه أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي، ومن شر الشيطان وشركه وأن أقترف على نفسي سوءًا أو أجرَّه إلى مسلم", "s": "مسلم 4/ 2084"}, {"c": "أذكار النوم", "t": "اللهم أسلمت نفسي إليك، وفوضت أمري إليك وألجأت ظهري إليك رهبةً ورغبةً إليك، لا ملجأ ولا منجا منك إلا إليك، آمنت بكتابك الذي أنزلت وبنبيك الذي أرسلت", "s": "أبو داود 4/ 317 وانظر صحيح سنن الترمذي3/ 142"}, {"c": "الدعاء إذا تقلب ليلاً", "t": "لا إله إلا الله الواحد القهار، ربُّ السموات والأرض وما بينهما العزيز الغفار", "s": ""}, {"c": "الذكر عقب السلام من الوتر", "t": "كان رسول الله صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يقرأ في الوتر :( سَبِّحِ اسْمَ رَبِّكَ الْأَعْلَى ) و ( وَقُلْ يَا أَيُّهَا الْكَافِرُونَ ) و ( وَقُلْ هُوَ اللَّهُ أَحَدٌ ). فإذا سلم قال سبحان الملك القدوس [ رب الملائكة والروح ] ثلاث مرات والثالثة يجهر بها ويمد بها صوته", "s": "رواه النسائي 3/244 والدار قطني وغيرهما وما بين المعكوفين زيادة للدار قطني 2/31"}, {"c": "التكبير والتسبيح في سير السفر", "t": "قال جابر رضي الله عنه : كنا إذا صعدنا كبرنا ، وإذا نزلنا سبحنا", "s": "البخاري الفتح6/ 135"}, {"c": "ذكر الرجوع من السفر", "t": "يكبر على كل شرف ثلاث تكبيرات ثم يقول : لا إله إلا الله وحده لا شريك لهُ ،لهُ الملك ، ولهُ الحمدُ وهو على كل شيءٍ قدير ، آيبون ،تائبون ، عابدون ، لربنا حامدون ،صدق الله وعده،ونصر عبده،وهزم الأحزاب وحده", "s": ""}, {"c": "الذكر بعد نزول المطر", "t": "مُطرنا بفضل الله ورحمته", "s": ""}, {"c": "الاستغفار والتوبة", "t": "قال رسول الله صلى الله عيه وسلم : والله إني لاستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة", "s": "البخاري مع الفتح 11/101"}, {"c": "الاستغفار والتوبة", "t": "وقال صلى الله عيه وسلم : يا أيها الناس توبوا إلى الله فإني أتوب في اليوم إليه مائة مرةً", "s": "مسلم 4/2076"}, {"c": "الاستغفار والتوبة", "t": "وقال صلى الله عيه وسلم : من قال أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه ، غفر الله لهُ وإن كان فر من الزحف", "s": "أخرجه أبو داود 2/85 والترمذي 5/569 والحاكم وصححه ووافقه الذهبي 1/511 وصححه"}, {"c": "الاستغفار والتوبة", "t": "وقال صلى الله عيه وسلم : أقرب ما يكون الربُّ من العبد في جوف الليل الآخر فإن استطعت أن تكون ممن يذكر الله في تلك الساعة فكن", "s": "أخرجه الترمذي والنسائي 1/279 والحاكم وانظر صحيح الترمذي 3/183 وجامع الأصول"}, {"c": "الاستغفار والتوبة", "t": "وقال صلى الله عيه وسلم : أقرب ما يكون العبد من ربه وهو ساجد فأكثروا الدعاء", "s": "مسلم 1/350"}, {"c": "الاستغفار والتوبة", "t": "وقال صلى الله عيه وسلم : إنه ليغان على قلبي وإني لاستغفرُ الله في اليوم مائة مرة", "s": "أخرجه مسلم 4/2075 قال ابن الأثير"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "قال صلى الله عيه وسلم من قال سبحان الله وبحمده في يوم مائة مرة حطت خطاياه ولو كانت مثل زبد البحر", "s": "البخاري 7/168 ومسلم 4/ 2071"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "وقال صلى الله عيه وسلم : من قال لا إله إلا وحده لا شريك لهُ ، لهُ الملك ، ولهُ الحمدُ ، وهو على كل شيء قدير عشر مرات . كان كمن أعتق أربعة أنفس من ولد إسماعيل", "s": "البخاري 7/67 ومسلم بلفظه 4/2071 وانظر فضل من قالها في اليوم مائة مرة"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "وقال صلى الله عيه وسلم : كلمتان خفيفتان على اللسان ، ثقيلتان في الميزان حبيبتان إلى الرحمن : سبحان الله وبحمده سبحان الله العظيم", "s": "البخاري 7/167ومسلم 4/2072"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "وقال صلى الله عيه وسلم : لأن أقول سبحان الله ، والحمد لله ،ولا إله إلا الله ، والله أكبر ،أحب إلى مما طلعت عليه الشمس", "s": "مسلم 4/2072"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "وقال صلى الله عيه وسلم: أيعجز أحدكم أن يكسب كل يوم ألف حسنةفسأله سائل من جلسائه كيف يكسب أحدنا ألف حسنة ؟ قال : يسبح مائة تسبيحة ، فيكتب له ألف حسنة أو يحط عنه ُ ألف خطيئة", "s": "مسلم 4/2073"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "من قال سبحان الله العظيم وبحمده غرست له نخلة في الجنة", "s": "أخرجه الترمذي 5/511 والحاكم 1/501 وصححه ووافقه الذهبي"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "وقال صلى الله عيه وسلم: يا عبد الله بن قيس ألا أدلك على كنز من كنوز الجنة ؟ فقلت:بلى يا رسول الله ، قال : قل لا حول ولا قوة إلا بالله", "s": "البخاري مع الفتح 11/ 213 ومسلم 4/2076"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "وقال صلى الله عيه وسلم: أحب الكلام إلى الله أربعٌ : سبحان الله ، والحمد لله ، ولا إله إلا الله ، والله أكبر ، لا يضرك بأيهنَّ بدأت", "s": "مسلم 3/1685"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "جاء أعرابي إلى رسول الله صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ فقال: علمني كلاماً أقوله : قال قل لا إله إلا الله وحده لا شريك لهً ،الله أكبرُ كبيراً ، والحمد لله كثيراً ، سبحان الله رب العالمين ،لا حول ولا قوة إلا بالله العزيز الحكيم قال فهؤلاء لربي فما لي ؟ قال : قل: اللهم اغفر لي ،وارحمني ،واهدني وارزقني", "s": "مسلم 4/ 2072 وزاد أبو داود"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "كان الرجل إذا أسلم علمه النبي صلى الله عليه وسلم الصلاة ثم أمره أن يدعو بهؤلاء الكلمات : اللهم اغفر لي، وارحمني ،واهدني ، وعافني وارزقني", "s": "مسلم 4/2073 وفي رواية لمسلم فإن هؤلاء تجمع لك ديناك وآخرتك"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "إن أفضل الذكر لا إله إلا الله", "s": "الترمذي 5/462 وابن ماجه 2/1249 والحاكم 1/503 وصححه ووافقه الذهبي وانظر صحيح"}, {"c": "فضل التسبيح والتحميد ، والتهليل ، والتكبير", "t": "الباقيات الصالحات : سبحان الله والحمد لله ، ولا إله إلا الله ،والله أكبر ،و لا حول ولا قوة إلا بالله", "s": "أحمد برقم 513 بترتيب أحمد شاكر وإسناده صحيح وانظر مجمع الزوائد 1/297"}, {"c": "كيف كان النبي صلى الله عليه وسلم يسبح ؟", "t": "عن عبد الله بن عمرو رضي الله عنهما قال : رأيت النبي صلى الله عليه وسلم يعقد التسبيح بيمينه", "s": "أخرجه أبو داود بلفظه 2/81 والترمذي 5/521 وانظر صحيح الجامع 4/271 برقم 4865"}, {"c": "ما يقال في المجلس", "t": "عن ابن عمر قال : كان يعد لرسول الله صلى الله عليه وسلم في المجلس الواحد مائة مرة من قبل أن يقوم رب اغفر لي وتب علي إنك أنت التواب الغفور", "s": "الترمذي وغيره وانظر صحيح الترمذي 3/153 وصحيح ابن ماجه 2/321 ولفظه للترمذي"}, {"c": "كفارة المجلس ومايختم به المجالس", "t": "سبحانك اللهم وبحمدك ، أشهد أن لا إله إلا أنت أستغفرك وأتوب إليك", "s": "أخرجه أصحاب السنن وانظر صحيح الترمذي 3/153"}, {"c": "دعاء العطاس", "t": "إذا عطس أحدكم فليقل الحمد لله ،وليقل له أخوهُ أو صاحبهُ : يرحمك الله ،فإذا قال لهُ :يرحمك الله ،فليقل :يهديكم الله ويصلح بالكم", "s": "البخاري 7/125"}, {"c": "دعاء صياح الديك ونهيق الحمار", "t": "إذا سمعتم صياح الديكة ، فاسألوا الله من فضله فإنها رأت ملكاً وإذا سمعتم نهيق الحمار ، فتعوذوا بالله من الشيطان فإنه رأى شيطاناً", "s": "البخاري مع الفتح6/350"}, {"c": "دعاء نباح الكلاب بالليل", "t": "إذا سمعتم نُباح الكلاب ونهيق الحمير بالليل فتعوذوا بالله منهن فإنهن يرين ما لا ترون", "s": "أبو داود 4/ 327 وأحمد 3/ 306 وصححه الألباني في صحيح أبي داود3/ 961"}, {"c": "فضل الصلاة على النبي صلى الله عليه وسلم", "t": "قال صلى الله عليه وسلم من صلى علي صلاة صلى الله عليه بها عشراً", "s": "أخرجه مسلم 1/288"}, {"c": "فضل الصلاة على النبي صلى الله عليه وسلم", "t": "وقال صلى الله عليه وسلم : لا تجعلوا قبري عيداً وصلوا علي ؛ فإن صلاتكم تبلغني حيث كنتم", "s": "أبو داود 2/218 وأحمد 2/367 وصححه الألباني في صحيح أبي داود 2/ 383"}, {"c": "فضل الصلاة على النبي صلى الله عليه وسلم", "t": "وقال صلى الله عليه وسلم : البخيل من ذكرت عندهُ فلم يصل علي", "s": "الترمذي 5/551 وغيره وانظر صحيح الجامع 3/ 25 وصحيح الترمذي 3/ 177"}, {"c": "فضل الصلاة على النبي صلى الله عليه وسلم", "t": "وقال صلى الله عليه وسلم إن لله ملائكة سياحين في الأرض يبلغوني من أمتي السلام", "s": ""}, {"c": "فضل الصلاة على النبي صلى الله عليه وسلم", "t": "وقال صلى الله عليه وسلم ما من أحدٍ يسلِّمُ عليَّ إلَّا ردَّ اللَّهُ عليَّ روحي حتَّى أردَّ عليْهِ السَّلامَ", "s": "أبو داود برقم 2041وحسنه الألباني في صحيح أبي داود 1/ 383"}, {"c": "إفشاء السلام", "t": "قال رسول الله صلى الله عليه وسلم : لا تدخلوا الجنة حتى تؤمنوا ، ولا تؤمنوا حتى تحابوا ، أو لا أدلكم على شيءٍ إذا فعلتموه تحاببتم ، أفشوا السلام بينكم", "s": "مسلم 1/74 وغيره"}, {"c": "إفشاء السلام", "t": "وعن عبد الله بن عمر رضي الله عنهما : أن رجلاً سأل النبي صلى الله عليه وسلم أي الإسلام خير قال : تطعم الطعام وتقرأ السلام على من عرفت ومن لم تعرف", "s": "البخاري مع الفتح 1/55 ومسلم 1/65"}, {"c": "الدعاء عند رؤية باكورة الثمر", "t": "اللهم بارك لنا في ثمرنا ، وبارك لنا في مدينتنا وبارك لنا في صاعنا ، وبارك لنا في مدنا", "s": "مسلم 2/1000"}, {"c": "ما يقول المسلم إذا مدح المسلم", "t": "قال صلى الله عليه وسلم : إذا كان أحدكم مادحاً صاحبه لا محالة فليقل : أحسبُ فلاناً والله حسيبهُ ولا أزكي على الله أحداً ، أحسبهُ – إن كان يعلم ذاك – كذا وكذا", "s": "رواه مسلم 4/2296"}, {"c": "ما يقول إذا وضع الثوب", "t": "سِتْرُ ما بَيْنَ أعْيُن الجِنِّ وَعَوْرَاتِ بَني آدَمَ إذا وَضَعَ أحدُهُمْ ثَوْبَهُ أنْ يقول: بِسم الله", "s": "الترمذي 2/505 وغيره وانظر الإرواء برقم 49 صحيح الجامع 3/ 203"}, {"c": "فضل الذكر", "t": "قال الله تعالى:{ فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُواْ لِي وَلاَ تَكْفُرُونِ }", "s": "من القرآن الكريم"}, {"c": "فضل الذكر", "t": "{ يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْراً كَثِيراً}", "s": "من القرآن الكريم"}, {"c": "فضل الذكر", "t": "{ وَالذَّاكِرِينَ اللَّهَ كَثِيراً وَالذَّاكِرَاتِ أَعَدَّ اللَّهُ لَهُم مَّغْفِرَةً وَأَجْراً عَظِيماً}", "s": "من القرآن الكريم"}, {"c": "فضل الذكر", "t": "وقال صلى الله عليه وسلم : مثل الذي يذكر ربه والذي لا يذكر ربه مثل الحي والميت", "s": "البخاري مع الفتح 11/208 ومسلم بلفظ مثل البيت الذي يذكر الله فيه والبيت الذي لا"}, {"c": "فضل الذكر", "t": "وقال صلى الله عليه وسلم : ألا أنبئكم بخير أعمالكم ،وأزكاها عند مليككم، وأرفعها في درجاتكم ، وخير لكم من إنفاق الذهب والورق ، وخير لكم من أن تلقوا عدوكم فتضربوا أعناقهم ويضربوا أعناقكم ؟ قالوا بلى .قال : ذكر الله تعالى", "s": "الترمذي 5/459 وابن ماجه 2/1245 وانظر صحيح ابن ماجه 2/316 وصحيح الترمذي 3/139"}, {"c": "فضل الذكر", "t": "وقال صلى الله عليه وسلم : يقول الله تعالى : أنا عند ظن عبدي بي ، وأنا معه إذا ذكرني ، فإن ذكرني في نفسه ذكرتهُ في نفسي ، وإن ذكرني في ملأ ذكرته في ملأ خير منهم ،وإن تقرب إلي شبراً تقربت إليه ذراعاً ،وإن تقرب إلي ذراعاً تقربت إليه باعاً ، وإن أتاني يمشي أتيتهُ هرولة", "s": "البخاري 8/171 ومسلم 4/ 2061 واللفظ للبخاري"}, {"c": "فضل الذكر", "t": "وعن عبد الله بن بسرٍ رضي الله عنهُ أن رجلاً قال : يا رسول الله إن شرائع الإسلام قد كثرت علي فأخبرني بشيءٍ أتشبث به. قال صلى الله عليه وسلم : لا يزال لسانك رطباً من ذكر الله", "s": "الترمذي 5/458 وابن ماجه 2/1246 وانظر صحيح الترمذي 3/ 139 وصحيح ابن ماجه 2/ 317"}], "duas": [{"c": "دعاء الهم والحزن", "t": "اللهم إني عبدك ابن عبدك ابن أمتك ناصيتي بيدك،ماضِ في حكمك ، عدل في قضاؤك ،أسألك بكل اسم هو لك سميت به نفسك أو أنزلته في كتابك ، أو علمته أحداً من خلقك أو استأثرت به في علم الغيب عندك أن تجعل القرآن ربيع قلبي ، ونور صدري ،وجلاء حزني وذهاب همي", "s": "أحمد 1/391وصححه الألباني"}, {"c": "دعاء الهم والحزن", "t": "اللهم إني أعوذ بك من الهم والحزن ، والعجز والكسل والبخل والجبن ، وضلع الدين وغلبة الرجال", "s": "البخاري 7/158 كان رسول الله صلى الله عليه وسلم يكثر من هذا الدعاء"}, {"c": "دعاء الكرب", "t": "لا إله إلا الله العظيم الحليم ، لا إله إلا الله رب العرش العظيم ، لا إله إلا الله رب السموات ورب العرش الكريم", "s": "البخاري 7/154ومسلم 4/ 2092"}, {"c": "دعاء الكرب", "t": "اللهم رحمتك أرجو فلا تكلني إلى نفسي طرفة عين ِ وأصلح لي شأني كله لا إله إلا أنت", "s": "أبو داود 4/324 وأحمد 5/42 وحسنه الألباني في صحيح أبو داود 3/ 959"}, {"c": "دعاء الكرب", "t": "لا إله إلا أنت سبحانك إني كنت من الظالمين", "s": "الترمذي 5/529 والحاكم وصححه ووفقه الذهبي 1/505 وانظر صحيح الترمذي3/ 168"}, {"c": "دعاء الكرب", "t": "الله الله ربي لا أشرك به شيئاً", "s": "أخرجه أبو داود 2/87 وانظر صحيح ابن ماجه 2/335"}, {"c": "الدعاء قضاء الدين", "t": "اللهم اكفني بحلالك عن حرامك ، وأغنني بفضلك عمن سواك", "s": "الترمذي 5/560 وانظر صحيح الترمذي3/ 180"}, {"c": "الدعاء قضاء الدين", "t": "اللهم إني أعوذ بك من الهم والحزن ، والعجز والكسل ،والبخل والجبن وضلع الدين وغلبة الرجال", "s": "البخاري7/ 158"}, {"c": "دعاء صلاة الاستخارة", "t": "قال جابر بن عبد الله رضي الله عنهما : كان رسول الله صلى الله عليه وسلم ، يُعلمنا الاستخارة في الأمور كلها كما يعلمُنا السورة من القرآن ، يقول : إذا هم أحدكم بالأمر فليركع ركعتين من غير الفريضة ، ثم ليقل : اللهم إني أستخيرك بعلمك ، وأستقدرك بقدرتك ، وأسألك من فضلك العظيم فإنك تقدِرُ ولا أقدِرُ ، وتعلم ولا أعلم ، وأنت علام الغيوب ، اللهم إن كنت تعلم أن هذا الأمر -يسمي حاجته خير لي في ديني ومعاشي وعاقبة أمري أو قال : عاجلة وآجله فاقدره لي ويسره لي ، ثم بارك لي فيه ، وإن كنت تعلم أن هذا الأمر شر لي في ديني ومعاشي وعاقبة أمري أو قال : عاجله وآجله فاصرفه عني واصرفني عنه ، واقدر لي الخير حيث كان ، ثم ارضني به", "s": "البخاري7/ 162"}, {"c": "دعاء صلاة الاستخارة", "t": "وما ندم من استخار الخالق ، وشاور المخلوقين المؤمنين وتثبت في أمره ، فقد قال سبحانه{ وَشَاوِرْهُمْ فِي الأَمْرِ فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللّهِ}", "s": "من القرآن الكريم"}, {"c": "دعاء من استصعب عليه أمر", "t": "اللهم لا سهل إلا ما جعلته سهلاً وأنت تجعل الحزن إذا شئت سهلاً", "s": "رواة ابن حبان في صحيحه برقم 2427"}, {"c": "ما يقول ويفعل من أذنب ذنباً", "t": "ما من عبدٍ يذنب ذنباً فيحسن الطهور ، ثم يقوم فيصلي ركعتين ، ثم يستغفر الله إلا غفر الله لهُ", "s": "أبو داود 2/86 والترمذي 2/257 وصححه الألباني في صحيح أبي داود 1/ 283"}, {"c": "الدعاء حينما يقع مالا يرضاه أو غلب على أمره", "t": "إذا غلبك أمر فقل : حسبي الله ونعم الوكيل", "s": ""}, {"c": "دعاء الغضب", "t": "أعوذ بالله من الشيطان الرجيم", "s": "البخاري 6/99 ومسلم4/2015"}, {"c": "دعاء الوسوسة في الصلاة والقراءة", "t": "أعوذ بالله من الشيطان الرجيم واتفل على يسارك ( ثلاثاً )", "s": "مسلم 4/1729 من حديث عثمان بن العاص رضي الله عنه وفيه ففعلت ذلك فأذهبه الله عني"}, {"c": "الدعاء للمريض في عيادته", "t": "لا بأس طهور إن شاء الله", "s": "البخاري مع الفتح 10/ 118"}, {"c": "الدعاء للمريض في عيادته", "t": "أسأل الله العظيم رب العرش العظيم أن يشفيك ( سبع مرات )", "s": ""}, {"c": "دعاء المريض الذي يئس من حياته", "t": "اللهم اغفر لي وارحمني والحقني بالرفيق الأعلى", "s": "البخاري 7/10 ومسلم 4/1893"}, {"c": "دعاء المريض الذي يئس من حياته", "t": "جعل النبي صلى الله عليه وسلم يدخل يديه في الماء فيمسح بهما وجههُ ويقول : لا إله إلا الله إن للموت لسكرات", "s": "البخاري مع الفتح 8/144وفي الحديث السواك"}, {"c": "دعاء المريض الذي يئس من حياته", "t": "لا إله إلا الله والله أكبر ، لا إله إلا الله وحده ، لا إله إلا الله وحده لا شريك لهُ ، لا إله إلا الله لهُ الملك ولهُ الحمد ، لا إله إلا الله ولا حول ولا قوة إلا بالله", "s": "أخرجه الترمذي وابن ماجه وصححه الألباني"}, {"c": "دعاء من أصيب بمصيبة", "t": "إنا لله وإنا إليه راجعون اللهم أجرني في مصيبتي وأخلف لي خيراً منها", "s": "مسلم 2/632"}, {"c": "ما يعوذ به الأولاد", "t": "كان رسول الله صلى الله عليه وسلم يعوذ الحسن والحسين أعيذكما بكلمات الله التامة ، من كل شيطان وهامة ، ومن كل عينِ لامة", "s": "البخاري 4/119 من حديث ابن عباس رضي الله عنهما"}, {"c": "دعاء لقاء العدو وذي السلطان", "t": "اللهم إنا نجعلك في نحورهم ونعوذ بك من شرورهم", "s": "أبو داود 2/89 وصححه الحاكم ووافقه الذهبي 2/142"}, {"c": "دعاء لقاء العدو وذي السلطان", "t": "اللهم أنت عضُدي وأنت نصيري ، بك أحولُ ،وبك أصولُ ، وبك أُقاتلُ", "s": "أبو داود 3/42 والترمذي 5/572"}, {"c": "دعاء لقاء العدو وذي السلطان", "t": "حسبنا الله ونعم الوكيل", "s": "البخاري 5/172"}, {"c": "دعاء من خاف ظلم السلطان", "t": "اللهم رب السموات السبع ،ورب العرش العظيم ،كن لي جاراً من فلان بن فلان ، وأحزابه من خلائقك ؛ أن يفرط على أحد منهم أو يطغى ، عز جارك ،وجل ثناؤك ،ولا إله إلا أنت", "s": "البخاري في الأدب المفرد برقم 707 وصححه الألباني وفي صحيح الأدب المفرد برقم 545"}, {"c": "دعاء من خاف ظلم السلطان", "t": "الله أكبر، الله أعز من خلقه جميعاً ، الله أعز مما أخاف وأحذر ،أعوذ بالله الذي لا إله إلا هو ، الممسك السموات السبع أن يقعن على الأرض إلا بإذنه ،من شر عبدك فلان ،وجنوده وأتباعه وأشياعه ، من الجن والأنس ، اللهم كن لي جاراً من شرهم ، جل ثناؤك وعز جارك ، وتبارك اسمك ، ولا إله غيرك ( ثلاث مرات )", "s": "البخاري في الأدب المفرد برقم 708 وصححه الألباني وفي صحيح الأدب المفرد برقم"}, {"c": "الدعاء على العدو", "t": "اللهم منزل الكتاب ، سريع الحساب ،اهزم الأحزاب ،اللهم اهزمهم وزلزلهم", "s": "مسلم 3/1362"}, {"c": "دعاء الريح", "t": "اللهم إني أسألك خيرها ، وأعوذ بك من شرها", "s": "أخرجه أبو داود 4/326وابن ماجه 2/1228 وانظر صحيح ابن ماجة2/ 305"}, {"c": "دعاء الريح", "t": "اللهم إني أسألك خيرها ، وخير ما فيها ، وخير ما أُرسلت به ، وأعوذ بك من شرها وشر ما فيها وشر ما أرسلت به", "s": "مسلم 2/616 والبخاري 4/76"}, {"c": "دعاء الرعد", "t": "سبحان الذي يُسبح الرعد بحمده والملائكة من خيفته", "s": ""}, {"c": "من أدعية الاستسقاء", "t": "اللهم اسقنا غيثاً مغيثاً مريئاً مَريعاً نافعاً غير ضار ، عاجلاً غير آجل", "s": "أبو داود 1/303 وصححه الألباني في صحيح أبي داود1/ 216"}, {"c": "من أدعية الاستسقاء", "t": "اللهم أغثنا ، اللهم أغثنا ، اللهم أغثنا", "s": ""}, {"c": "من أدعية الاستسقاء", "t": "اللهم اسق عبادك وبهائمك ، وانشر رحمتك وأحيي بلدك الميت", "s": "أبو داود 1/305 وحسنه الألباني في صحيح أبي داود1/ 218"}, {"c": "دعاء رؤية الهلال", "t": "الله أكبر ،اللهم أهلِه علينا بالأمن والإيمان ، والسلامة والإسلام ،والتوفيق لما تحب ربنا وترضى ، ربنا وربك الله", "s": "الترمذي 5/504 والدارمي بلفظه 1/336 وانظر صحيح الترمذي3/ 157"}, {"c": "الدعاء قبل الطعام", "t": "إذا أكل أحدكم الطعام فليقل: بِسم الله، فإن نسي في أوله فليقل: بِسمِ الله في أوله وآخره", "s": "أخرجه أبو داود 3/347 والترمذي 4/288 وانظر صحيح الترمذي2/ 167"}, {"c": "الدعاء قبل الطعام", "t": "من أطعمه الله الطعام فليقل: اللهم بارك لنا فيه وأطعمنا خيراً منه. ومن سقاه الله لبناً فليقل: اللهم بارك لنا فيه وزدنا منه", "s": "الترمذي 5/506 وانظر صحيح الترمذي3/ 158"}, {"c": "الدعاء عند الفراغ من الطعام", "t": "الحمد لله الذي أطعمني هذا ،وزرقنيه ،من غير حول مني ولا قوة", "s": "أخرجه أصحاب السنن إلا النسائي وانظر صحيح الترمذي 3/159"}, {"c": "الدعاء عند الفراغ من الطعام", "t": "الحمدُ لله حمداً كثيراً طيباً مباركاً فيهِ، غيْرَ [مَكْفيٍّ ولا] مُوَدَّع، ولا مُستَغنَى عَنْهُ ربّنا", "s": "البخاري 6/‌214 والترمذي بلفظه 5/ 507"}, {"c": "دعاء الضيف لصاحب الطعام", "t": "اللهُمَّ بَارِكْ لَهُم فيما رَزَقتهْمْ، واغْفِر لهم وارحَمْهُم", "s": "مسلم3/ 1626"}, {"c": "الدعاء لمن سقاه أو إذا أراد ذلك", "t": "اللهُمَّ أَطْعِمْ مَنْ أطْعَمَني وأَسْقِ مَنْ سْقَاني", "s": "مسلم3/ 26"}, {"c": "الدعاء للمتزوج", "t": "بارك الله لك ، وبارك عليك ، وجمع بينكما في خير", "s": "أخرجه أصحاب السنن إلا النسائي وانظر صحيح الترمذي 1/316"}, {"c": "دعاء ركوب الدابة", "t": "بسم الله. الحمد لله. {سُبْحانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ} الحمد لله ، الحمد لله ، الحمد لله ، الله اكبر ، الله اكبر ، الله اكبر ، سبحانك اللهم إني ظلمت نفسي فاغفر لي ، فإنه لا يغفر الذنوب إلا أنت", "s": "أبو داود 3/34 والترمذي 5/501 وانظر صحيح الترمذي3/ 156"}, {"c": "دعاء السفر", "t": "الله أكبر، الله أكبر، الله أكبر،{سُبْحانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ} اللهم إنا نسألُكَ في سفرنا هذا البرَّ والتقوى، ومن العمل ما ترضى، اللهم هون علينا سفرنا هذا واطو عنا بعده، اللهم أنت الصاحب في السفر، والخليفة في الأهل، اللهم إني أعوذ بك من وعْثاءِ السفر، وكآبة المنظر وسوء المنقلب في المال والأهل وإذا رجع قالهن وزاد فيهن آيبون، تائبون، عابدون، لربنا حامدون", "s": "رواه مسلم2/ 978"}, {"c": "دعاء دخول القرية أو البلدة", "t": "اللهم رب السموات السبع وما أظللن ، ورب الأرضين السبع وما أقللن ،ورب الشياطين وما أضللن ، ورب الرياح وما ذرين.أسألك خير هذه القرية وخير أهلها ، وخير ما فيها،وأعوذ بك من شرها،وشر أهلها ، وشر ما فيها", "s": "الحاكم وصححه ووافقه الذهبي 2/100 وابن السني برقم 524وحسنه الحافظ في تخريج"}, {"c": "دعاء دخول السوق", "t": "لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد ، يُحيي ويُميت ، وهو حي لا يموت ، بيده الخير وهو على كل شئ قدير", "s": "الترمذي 5/491 والحاكم 1/538 وحسنه الألباني في صحيح ابن ماجه 2/21 وفي صحيح"}, {"c": "الدعاء إذا نزل منزلا في سفر أو غيره", "t": "أعوذ بكلمات الله التامات من شر ما خلق", "s": "رواه مسلم4/2080"}, {"c": "ما يقول ويفعل من أتاه أمر يسره أو يكرهه", "t": "كان صلى الله عليه وسلم إذا أتاه الأمر يسره قال : الحمد لله الذي بنعمته تتم الصالحات و إذا أتاه أمر يكرهه قال : الحمد لله على كل حال", "s": "أخرجه ابن السني في عمل اليوم والليلة والحاكم وصححه 1/499 وصححه الألباني في صحيح"}, {"c": "ما يقول من أحس وجعاً في جسده", "t": "ضع يدك على الذي تألم من جسدك وقل: بسم الله ، ثلاثاً وقل سبع مرات : أعوذ بالله وقدرته من شر ما أجد وأحاذر", "s": "مسلم 4/1728"}, {"c": "الدعاء لمن قال إني أحبك في الله", "t": "أحبك الذي أحببتني له ُ", "s": "أخرجه أبو داود 4/333"}, {"c": "دعاء كراهية الطيرة", "t": "اللهم لا طير إلا طيرك ، ولا خير إلا خيرك ،ولا إله غيرك", "s": "أحمد 2/220 وابن السني برقم 292 وصححه الألباني في الأحاديث الصحيحة 3/54 رقم 1065"}, {"c": "الدعاء بين الركن اليماني والحجر الأسود", "t": "{ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ}", "s": "أبو داود 2/ 179 وأحمد 3/411 والبغوي في شرح السنة 7/128"}, {"c": "دعاء الوقوف على الصفا والمروة", "t": "فلما دنا صلى الله عليه وسلم من الصفا قرأ: { إِنَّ الصَّفَا وَالْمَرْوَةَ مِن شَعَآئِرِ اللّهِ } أبدأ بما بدأ الله به فبدأ بالصفا فرقي عليه حتى رأى البيت فاستقبل القبلة ، فوحد الله وكبره وقال : لا إله إلا الله وحده لا شريك لهُ ، لهُ الملك ولهُ الحمد وهو على كل شيءٍ قدير ، لا إله إلا الله وحده ، أنجز وعده ، ونصر عبده ، وهزم الأحزاب وحده ثم دعا بين ذلك . قال مثل هذا ثلاث مرات الحديث وفيه ففعل على المروة كما فعل على الصفا", "s": "مسلم 2/888"}, {"c": "الدعاء يوم عرفة", "t": "خير الدعاء دعاء يوم عرفة ، وخيرُ ما قلت أنا والنبيُّون من قبلي : لا إله إلا الله وحدهُ لا شريك لهُ ، لهُ الملكُ ولهُ الحمدُ وهو على كل شيء قدير", "s": "الترمذي وحسنه الألباني في صحيح الترمذي 3/184"}, {"c": "من أنواع الخير والآداب الجامعة", "t": "إذا كان جنح الليل – أو أمسيتم – فكفوا صبيانكم ؛ فإن الشياطين تنتشر حينئذ ، فإذا ذهب ساعة من الليل فخلوهم ،وأغلقوا الأبواب واذكروا اسم الله ؛ فإن الشيطان لا يفتح باباً مغلقاً ، وأوكوا قربكم واذكروا اسم الله ، وخمروا آنيتكم واذكروا اسم الله ، ولو أن تعرضوا عليها شيئاً ، وأطفئوا مصابيحكم", "s": "البخاري مع الفتح 10/ 88 ومسلم 3/1595"}, {"c": "الدعاء بعد التشهد الأخير وقبل السلام", "t": "اللهم إني أعوذ بك من عذاب القبر،ومن عذاب جهنم،ومن فتنة المحيا والممات ،ومن شر فتنة المسيح الدجال", "s": "البخاري 2/ 102 ومسلم 1/ 412 واللفظ لمسلم"}, {"c": "الدعاء بعد التشهد الأخير وقبل السلام", "t": "اللهم إني أعوذ بك من عذاب القبر،وأعوذ بك من فتنة المسيح الدجال،وأعوذ بك من فتنة المحيا والممات، اللهم إني أعوذ بك من المأثم والمغرم", "s": "البخاري 1/ 202 ومسلم 1/ 412"}, {"c": "الدعاء بعد التشهد الأخير وقبل السلام", "t": "اللهم إني ظلمت نفسي ظلماً كثيراً ، ولا يغفر الذنوب إلا أنت ، فاغفر لي مغفرة من عندك وارحمني إنك أنت الغفور الرحيم", "s": "البخاري 8/168 ومسلم 4/ 2078"}, {"c": "الدعاء بعد التشهد الأخير وقبل السلام", "t": "اللهم اغفر لي ما قدمت وما أخرت وما أسررت وما أعلنت وما أسرفت وما أنت أعلم به مني أنت المقدم وأنت المؤخر لا إله إلا أنت", "s": "مسلم 1/ 534"}, {"c": "الدعاء بعد التشهد الأخير وقبل السلام", "t": "اللهم أعني على ذكرك ، وشكرك وحسن عبادتك", "s": "أبو داود 2/ 86والنسائي 3/ 53 وصححه الألباني في صحيح أبو داود 1/ 284"}, {"c": "الدعاء بعد التشهد الأخير وقبل السلام", "t": "اللهم إني أعوذ بك من البخل وأعوذ بك من الجبن ، وأعوذ بك من أن أرد إلى أرذل العمر ، وأعوذ بك من فتنة الدنيا وأعوذ بك من عذاب القبر", "s": "البخاري 6/35"}, {"c": "الدعاء بعد التشهد الأخير وقبل السلام", "t": "اللهم إني أسألك الجنة وأعوذ بك من النار", "s": "أبو داود وانظر صحيح ابن ماجه 2/ 328"}, {"c": "الدعاء بعد التشهد الأخير وقبل السلام", "t": "اللهم بعلمك الغيب وقدرتك على الخلق أحيني ما علمت الحياة خيراً لي وتوفني إذا علمت الوفاة خيراً لي ، اللهم إني أسألك خشيتك في الغيب والشهادة ، وأسألك كلمة الحق في الرضا والغضب ، وأسألك القصد في الغنى والفقر ، وأسألك نعيماً لا ينفد ، وأسألك قرة عين لا تنقطع ، وأسألك الرضا بعد القضاء ، وأسألك برد العيش بعد الموت ، وأسألك لذة النظر إلى وجهك والشوق إلى لقائك من غير ضرَّاء مضرة ولا فتنة مضلة ، اللهم زينا بزينة الإيمان ، واجعلنا هداة مهتدين", "s": "النسائي 4/54"}, {"c": "الدعاء بعد التشهد الأخير وقبل السلام", "t": "اللهم إني أسألك يا الله بأنك الواحد الأحد الصمد الذي لم يلد ولم يولد ولم يكن له كفواً أحد أن تغفر لي ذنوبي إنك أنت الغفور الرحيم", "s": "أخرجه النسائي بلفظه 3/52وأحمد 4/338 وصححه الألباني في صحيح النسائي 1/ 280"}, {"c": "الدعاء بعد التشهد الأخير وقبل السلام", "t": "اللهم إني أسألك بأن لك الحمد ، لا إله إلا أنت وحدك لا شريك لك ، المنان ، يا بديع السموات والأرض يا ذا الجلال والإكرام يا حي يا قيوم إني أسألك الجنة وأعوذ بك من النار", "s": "رواه أهل السنن وانظر صحيح ابن ماجه 2/ 329"}, {"c": "الدعاء بعد التشهد الأخير وقبل السلام", "t": "اللهم إني أسألك بأني أشهد أنك أنت الله لا إله إلا أنت،الأحد الصمد الذي لم يلد ولم يولد ولم يكن له كفواً أحد", "s": "أبو داود2/62والترمذي 5/ 515 وابن ماجه 2/ 1267 وأحمد 5/360 وانظر صحيح ابن ماجه"}, {"c": "دعاء قنوت الوتر", "t": "اللهم اهدني فيمن هديت ، وعافني فيمن عافيت ، وتولني فيمن توليت ، وبارك لي فيما أعطيت ، وقني شر ما قضيت ، فإنك تقضي ولا يقضى عليك ، إنه لا يذل من واليت ،[ ولا يعز من عاديت ] تباركت ربنا وتعاليت", "s": "أخرجه أصحاب السنن الأربعة وأحمد والدرامي والحاكم والبيهقي وما بين المعكوفين"}, {"c": "دعاء قنوت الوتر", "t": "اللهم إني أعوذ برضاك من سخطك وأعوذ بمعافاتك من عقوبتك ، وأعوذ بك منك لا أحصي ثناء عليك ، أنت كما أثنيت على نفسك", "s": "أخرجه أصحاب السنن الأربعة وأحمد"}, {"c": "دعاء قنوت الوتر", "t": "اللهم إياك نعبد ، ولك نُصلي ونسجد ، وإليك نسعى ونحفدُ ، نرجُو رحمتك ، ونخشى عذابك ، إن عذابك بالكافرين ملحق ، اللهم إنا نستعينك ، ونستغفرك ، ونثني عليك الخير ، ولا نكفرك ، ونؤمن بك ونخضع لك ، ونخلع من يكفرك", "s": "أخرجه البيهقي في السنن الكبرى وصحح إسناده 2/211 وقال الشيخ الألباني في إرواء"}, {"c": "دعاء الاستفتاح", "t": "اللهم باعد بيني وبين خطاياي كما باعدت بين المشرق والمغرب ، اللهم نقني من خطاياي كما ينقى الثوب الأبيض من الدنس اللهم اغسلني من خطاياي بالماء والثلج والبرد", "s": "البخاري 1/ 181 ومسلم 1/ 419"}, {"c": "دعاء الاستفتاح", "t": "سبحانك اللهم وبحمد ك وتبارك اسمك وتعالى جدك، ولا أ له غيرك", "s": "أخرجه أصحاب السنن الأربعة وانظر صحيح الترمذي 1/77 وصحيح ابن ماجه 1/ 135"}, {"c": "دعاء الاستفتاح", "t": "وجهت وجهي للذي فطر السموات والأرض حنيفاً وما أنا من المشركين ،إن صلاتي ونُسُكي ومحياي ومماتي لله رب العالمين ، لا شريك له وبذلك أمرت وأنا من المسلمين اللهم أنت الملك لا إله إلا أنت ، أنت ربي وأنا عبدك ، ظلمت نفسي ، واعترفت بذنبي ، فاغفر لي ذنوبي جميعاً ، إنه لا يغفر الذنوب إلا أنت ، واهدني لأحسن الأخلاق، لا يهدي لأحسنها إلا أنت ، واصرف عني سيئها لا يصرف عني سيئها إلا أنت لبيك وسعديك والخير كله بيديك ، والشر ليس إليك ، أنا بك وإليك ، تباركت وتعاليت أستغفرك وأتوب إليك", "s": "رواه مسلم1/ 534"}, {"c": "دعاء الاستفتاح", "t": "اللهم رب جبرائيل وميكائيل وإسرافيل ، فاطر السموات والأرض ، عالم الغيب والشهادة ، أنت تحكم بين عبادك فيما كانوا فيه يختلفون اهدني لما اختلف فيه من الحق بإذنك إنك تهدي من تشاء إلى صراط مستقيم", "s": "رواه مسلم1/ 534"}, {"c": "دعاء الاستفتاح", "t": "الله اكبر كبيرا، الله اكبر كبيرا، الله اكبر كبيرا، والحمد لله كثيرا، والحمد لله كثيرا، والحمد لله كثيرا، وسبحان الله بكرةً وأصيلا ـ ثلاثا ـ أعوذ بالله من الشيطان الرجيم : من نفخه، ونفثه ،و همزه", "s": "أخرجه أبو داود 1/ 203 وابن ماجه 1/ 265 وأحمد 4/85 وأخرجه مسلم عن ابن عمر رضي"}, {"c": "دعاء الاستفتاح", "t": "كان النبي صلى الله عليه وسلم إذا قام من الليل يتهجد قال: اللهم لك الحمد أنت نور السموات والأرض ومن فيهن ، ولك الحمد أنت قيمُ السموات والأرض ومن فيهن [ ولك الحمد أنت رب السموات والأرض ومن فيهن ]، [ ولك الحمد لك ملك السموات والأرض ومن فيهن ] [ ولك الحمد أنت ملك السموات والأرض] [ ولك الحمد] أنت الحق ، ووعدك الحق ، وقولك الحق ،ولقاؤك الحق ، والجنة حق ، والنار حق ، والنبيّون حق ومحمد صلى الله عليه وسلم حق والساعة حق ] [اللهم لك أسلمت ، وعليك توكلت ، وبك آمنت ، وإليك أنبت ، وبك خاصمت ، وإليك حاكمت ، فاغفر لي ما قدمت وما أخرت ، وأسررت، وما أعلنت ] [ أنت المقدم ،وأنت المؤخر لا إله إلا أنت ] [أنت إلهي لا إله إلا أنت]", "s": "البخاري مع الفتح 3/3 و11/116 و 13/ 371 423"}, {"c": "دعاء السجود", "t": "سبحان ربي الأعلى ، ثلاث مرات", "s": "أخرجه أهل السنن وأحمد وانظر صحيح الترمذي 1/83"}, {"c": "دعاء السجود", "t": "سبحانك اللهم ربنا وبحمدك ، اللهم اغفر لي", "s": "البخاري ومسلم وتقدم تخريجه برقم 34"}, {"c": "دعاء السجود", "t": "سبوح قدوس رب الملائكة والروح", "s": "مسلم 1/ 533وتقدم برقم 35"}, {"c": "دعاء السجود", "t": "اللهم لك سجدت وبك آمنت ولك أسلمت،سجد وجهي للذي خلقه وصوره وشق سمعه وبصره تبارك الله أحسن الخالقين", "s": "مسلم1/ 534 وغيره"}, {"c": "دعاء السجود", "t": "سبحان ذي الجبروت والملكوت ، والكبرياء والعظمة", "s": "أبو داود 1/ 230 والنسائي وأحمد وإسناده وصححه الألباني في صحيح أبي داود 166"}, {"c": "دعاء السجود", "t": "اللهم اغفر لي ذنبي كله ، دقه وجله ،وأوله وآخره ،وعلانيته وسره", "s": "مسلم 1/ 350"}, {"c": "دعاء السجود", "t": "اللهم إني أعوذ برضاك من سخطك وبمعافاتك من عقوبتك،وأعوذ بك منك لا أحصي ثناء عليك أنت كما أثنيت على نفسك", "s": "مسلم 1/ 352"}, {"c": "دعاء الرفع من الركوع", "t": "ربنا ولك الحمد ، حمداً كثيراً طيباً مباركاً فيه", "s": "البخاري مع الفتح 2/ 282"}, {"c": "دعاء الرفع من الركوع", "t": "ملء السموات وملء الأرض وما بينهما ، وملء ما شئت من شئ بعد .أهل الثناء والمجد،أحق ما قال العبد، وكلنا لك عبد ، اللهم لا مانع لما أعطيت ولا معطي لما منعت ولا ينفع ذا الجد منك الجد", "s": "مسلم 1/ 346"}, {"c": "دعاء الركوع", "t": "سبحان ربي العظيم ثلاث مرات", "s": "أخرجه أهل السنن وأحمد وانظر صحيح الترمذي 1/83"}, {"c": "دعاء الركوع", "t": "اللهم لك ركعت وبك آمنت ،ولك أسلمت خشع لك سمعي وبصري ودمي ولحمي وعظمي وعصبي،وما استقل به قدمي", "s": "مسلم 1/534 والأربعة إلا ابن ماجه"}, {"c": "دعاء الركوع", "t": "سبحان ذي الجبروت والملكوت والكبرياء والعظمة", "s": "أبو داود 1/ 230 والنسائي وأحمد وإسناده حسن"}, {"c": "دعاء الجلسة بين السجدتين", "t": "رب اغفر لي ، رب اغفر لي", "s": "أبو داود 1/ 231وانظر صحيح ابن ماجة1/ 148"}, {"c": "دعاء الجلسة بين السجدتين", "t": "اللهم اغفر لي ، وارحمني ،واهدني ، واجبرني، وعافني،وارزقني ، وارفعني", "s": "أخرجه أصحاب السنن إلا النسائي وانظر صحيح الترمذي 1/90 وصحيح ابن ماجه 1/ 148"}, {"c": "دعاء الذهاب إلى المسجد", "t": "اللهم اجعل في قلبي نوراً ، وفي لساني نوراً ، وفي سمعي نوراً ، وفي بصري نوراً ، ومن فوقي نوراً ، ومن تحتي نوراً ، وعن يميني نوراً ، وعن شمالي نوراً ، ومن أمامي نوراً ، ومن خلفي نوراً ، و اجعل في نفسي نوراً ، وأعظم لي نوراً ، وعظم لي نوراً ، واجعل لي نوراً ، واجعلني نوراً ، اللهم أعطني نوراً ، واجعل في عصبي نوراً ، وفي لحمي نوراً ، وفي دمي نوراً ، وفي شعري نوراً ، وفي بشري نوراً", "s": ""}, {"c": "دعاء الذهاب إلى المسجد", "t": "اللهم اجعل لي نوراً في قبري .. ونوراً في عظامي", "s": "الترمذي برقم 3419"}, {"c": "دعاء دخول المسجد", "t": "أعوذ بالله العظيم ،وبوجهه الكريم ،وسلطانه القديم ،من الشيطان الرجيم", "s": "أبو داود وانظر صحيح الجامع برقم 4591"}, {"c": "دعاء دخول المسجد", "t": "[ بسم الله ،والصلاة ] [ والسلام على رسول الله] ، اللهم افتح لي أبواب رحمتك", "s": "رواه ابن السني برقم 88 وحسنه الألباني"}, {"c": "دعاء الخروج من المسجد", "t": "بسم الله والصلاة والسلام على رسول الله ،اللهم إني أسألك من فضلك، اللهم اعصمني من الشيطان الرجيم", "s": ""}, {"c": "دعاء لبس الثوب", "t": "مَنْ لَبِسَ ثَوْباًً فقال: الحَمْدُ لله الذِي كَساني هذا( الثوب ) ورَزَقَنِيه مِنْ غَيْرِ حَوْلٍ مِنّي ولا قُوةٍ", "s": "أخرجه أهل السنن إلا النسائي انظر إرواء الغليل 7/ 47"}, {"c": "دعاء لبس الثوب الجديد", "t": "اللَّهُمَّ لَكَ الحَمْدُ أَنْتَ كَسَوتَنِيه،أسْألك مِنْ خَيرِهِ وخَيْرَ ما صُنع لَهُ،وأعُوذُ بِكَ مِنْ شرِّه وشَرَّ ما صُنِعَ لَهُ", "s": "أبو داود والترمذي والبغوي وانظر مختصر شمائل الترمذي للألباني ص 47"}, {"c": "الدعاء عند إفطار الصائم", "t": "ذَهبَ الظَّمأُ، وابتلَّت العروقُ وثَبَتَ الأجرُ إنْ شاء الله", "s": "أخرجه أبي داود 2/306 وغيره وانظر صحيح الجامع 4/209"}, {"c": "الدعاء عند إفطار الصائم", "t": "اللهم إني أسألك برحمتك التي وسعت كل شيءٍ أن تغفر لي", "s": "أخرجه ابن ماجه 1/557 من دعاء عبد الله بن عمرو رضي الله عنهما"}, {"c": "الدعاء لمن عرض عليك ماله", "t": "بارك الله لك في أهلك ومالك", "s": "البخاري الفتح4/ 88"}, {"c": "الدعاء لمن أقرض عند القضاء", "t": "بارك الله لك في أهلك ومالك إنما جزاء السلف الحمد والأداء", "s": "أخرجه النسائي في عمل اليوم والليلة ص 300 وابن ماجه 2/ 809 وانظر صحيح ابن ماجه"}]};
+</script>
+<script>(function () {
+  var CITIES = [
+    { n: 'الزقازيق', lat: 30.5877, lng: 31.5020 },
+    { n: 'القاهرة', lat: 30.0444, lng: 31.2357 },
+    { n: 'الجيزة', lat: 30.0131, lng: 31.2089 },
+    { n: 'الإسكندرية', lat: 31.2001, lng: 29.9187 },
+    { n: 'المنصورة', lat: 31.0409, lng: 31.3785 },
+    { n: 'طنطا', lat: 30.7865, lng: 31.0004 },
+    { n: 'بنها', lat: 30.4667, lng: 31.1833 },
+    { n: 'دمنهور', lat: 31.0341, lng: 30.4682 },
+    { n: 'كفر الشيخ', lat: 31.1117, lng: 30.9397 },
+    { n: 'الإسماعيلية', lat: 30.5965, lng: 32.2715 },
+    { n: 'بورسعيد', lat: 31.2653, lng: 32.3019 },
+    { n: 'السويس', lat: 29.9668, lng: 32.5498 },
+    { n: 'دمياط', lat: 31.4165, lng: 31.8133 },
+    { n: 'شبرا الخيمة', lat: 30.1286, lng: 31.2422 },
+    { n: 'الفيوم', lat: 29.3084, lng: 30.8428 },
+    { n: 'بني سويف', lat: 29.0661, lng: 31.0994 },
+    { n: 'المنيا', lat: 28.1099, lng: 30.7503 },
+    { n: 'أسيوط', lat: 27.1809, lng: 31.1837 },
+    { n: 'سوهاج', lat: 26.5591, lng: 31.6957 },
+    { n: 'قنا', lat: 26.1551, lng: 32.7160 },
+    { n: 'الأقصر', lat: 25.6872, lng: 32.6396 },
+    { n: 'أسوان', lat: 24.0889, lng: 32.8998 },
+    { n: 'مرسى مطروح', lat: 31.3543, lng: 27.2373 },
+    { n: 'الغردقة', lat: 27.2579, lng: 33.8116 },
+    { n: 'شرم الشيخ', lat: 27.9158, lng: 34.3300 },
+    { n: 'العريش', lat: 31.1316, lng: 33.7984 }
+  ];
+  var KAABA = { lat: 21.4225, lng: 39.8262 };
+  var loc = CITIES[0];
+  var qBearing = 0;
+
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- storage ---------- */
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return emptyState();
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object' || !p.days || typeof p.days !== 'object') return emptyState();
+      if (typeof p.city !== 'number' || p.city < 0 || p.city >= CITIES.length) p.city = 0;
+      return p;
+    } catch (e) { return emptyState(); }
+  }
+  function saveState() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  var state = loadState();
+  if (typeof state.city !== 'number') state.city = 0;
+  loc = CITIES[state.city];
+  var todayKey = dayKey(new Date());
+
+  /* ---------- dates ---------- */
+  var DATE_FMT = null;
+  try { DATE_FMT = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) {}
+
+  function dateLabel(d) {
+    if (DATE_FMT) { try { return DATE_FMT.format(d); } catch (e) {} }
+    var WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    var MO = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    return WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()];
+  }
+
+  function dayIndex() {
+    var d = new Date();
+    var days = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2024, 0, 1)) / 86400000);
+    return ((days % 100) + 100) % 100;
+  }
+
+  /* ---------- prayers ---------- */
+  function buildRows() {
+    var list = $('prayers');
+    list.innerHTML = '';
+    PRAYERS.forEach(function (name, i) {
+      var li = document.createElement('li');
+      li.className = 'row';
+      li.setAttribute('role', 'button');
+      li.setAttribute('aria-pressed', 'false');
+      li.setAttribute('aria-label', name);
+      li.innerHTML = '<span class="name"></span><span class="time"></span><span class="check">✓</span>';
+      li.querySelector('.name').textContent = name;
+      li.addEventListener('click', function () { togglePrayer(i); });
+      list.appendChild(li);
+    });
+  }
+
+  function togglePrayer(i) {
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    state = toggle(state, todayKey, i);
+    saveState();
+    render();
+  }
+
+  function paintTimes() {
+    var order = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    var times = null;
+    try {
+      var d = new Date();
+      times = CALC.times(d.getFullYear(), d.getMonth() + 1, d.getDate(), loc.lat, loc.lng);
+    } catch (e) { times = null; }
+    var rows = $('prayers').children;
+    for (var i = 0; i < order.length && i < rows.length; i++) {
+      rows[i].querySelector('.time').textContent = (times && times[order[i]]) ? CALC.label(times[order[i]]) : '';
+    }
+  }
+
+  function renderWeek() {
+    var grid = $('weekGrid');
+    var days = lastDays(new Date(), 7);
+    grid.innerHTML = '';
+    days.forEach(function (d) {
+      var cell = document.createElement('div');
+      cell.className = 'wcell' + (d.key === todayKey ? ' today' : '');
+      var num = document.createElement('div');
+      num.className = 'd';
+      num.textContent = d.date.getDate();
+      var dots = document.createElement('div');
+      dots.className = 'dots';
+      var marks = getDay(state, d.key);
+      for (var i = 0; i < 5; i++) {
+        var dot = document.createElement('i');
+        dot.className = 'dot' + (marks[i] ? ' on' : '');
+        dots.appendChild(dot);
+      }
+      cell.appendChild(num);
+      cell.appendChild(dots);
+      grid.appendChild(cell);
+    });
+  }
+
+  function render() {
+    var done = getDay(state, todayKey);
+    var n = 0;
+    for (var i = 0; i < done.length; i++) n += done[i];
+    $('doneCount').textContent = n;
+    $('barFill').style.width = (n / 5 * 100) + '%';
+    $('completeLine').style.visibility = n === 5 ? 'visible' : 'hidden';
+    var rows = $('prayers').children;
+    for (var j = 0; j < rows.length; j++) {
+      rows[j].classList.toggle('done', !!done[j]);
+      rows[j].setAttribute('aria-pressed', done[j] ? 'true' : 'false');
+    }
+    renderWeek();
+  }
+
+  /* ---------- daily dua + dhikr ---------- */
+  function fillDaily(el, title, item) {
+    el.innerHTML = '<div class="dailyHead"><span class="dailyTitle"></span><span class="dailyTag"></span></div>' +
+                   '<div class="dailyText"></div><div class="dailySrc"></div>';
+    el.querySelector('.dailyTitle').textContent = title;
+    el.querySelector('.dailyTag').textContent = item.c;
+    el.querySelector('.dailyText').textContent = item.t;
+    el.querySelector('.dailySrc').textContent = item.s || '';
+  }
+
+  function renderDaily() {
+    var i = dayIndex();
+    fillDaily($('dailyDua'), 'دعاء النهارده', DAILY.duas[i % DAILY.duas.length]);
+    fillDaily($('dailyDhikr'), 'ذكر النهارده', DAILY.adhkar[(i + 37) % DAILY.adhkar.length]);
+  }
+
+  /* ---------- qibla ---------- */
+  function bearingTo(lat, lng) {
+    var p1 = lat * Math.PI / 180, p2 = KAABA.lat * Math.PI / 180;
+    var dl = (KAABA.lng - lng) * Math.PI / 180;
+    var y = Math.sin(dl) * Math.cos(p2);
+    var x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    var b = Math.atan2(y, x) * 180 / Math.PI;
+    return (b + 360) % 360;
+  }
+
+  var heading = null, sensorSeen = false, wasOk = false;
+  var camStream = null, camOn = false, camFailed = false;
+
+  function onOrient(e) {
+    var h = null;
+    if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+    else if (e.absolute === true && typeof e.alpha === 'number' && !isNaN(e.alpha)) h = 360 - e.alpha;
+    if (h === null) return;
+    heading = h; sensorSeen = true;
+    paintCompass();
+  }
+
+  function signedDiff(a, b) { return ((a - b) % 360 + 540) % 360 - 180; }
+
+  function paintCompass() {
+    var b = qBearing;
+    var h = heading === null ? 0 : heading;
+    $('dialFace').style.transform = 'rotate(' + (-h) + 'deg)';
+    var labs = $('dialFace').children;
+    for (var li = 0; li < labs.length; li++) labs[li].style.transform = 'translate(-50%,-50%) rotate(' + h + 'deg)';
+    var rot = 'rotate(' + (b - h) + 'deg)';
+    $('needle').style.transform = rot;
+    $('qDeg').textContent = Math.round(b) + '°';
+    $('qiblaMini').textContent = Math.round(b) + '°';
+
+    var guide = $('qGuide'), badge = $('okBadge');
+    if (heading === null) {
+      guide.className = 'qGuide';
+      guide.textContent = 'لف جسمك لحد ما كلمة شمال تبقى قصادك، والسهم هيوريك القبلة';
+      badge.className = 'okBadge';
+      wasOk = false;
+    } else {
+      var d = signedDiff(b, heading);
+      var ad = Math.abs(d);
+      var ok = ad <= 4;
+      guide.className = 'qGuide' + (ok ? ' ok' : '');
+      guide.textContent = ok ? 'انت على القبلة' : ('لف على ' + (d > 0 ? 'يمين' : 'شمال') + (ad > 40 ? ' كتير' : ' شوية'));
+      badge.className = 'okBadge' + (ok ? ' show' : '');
+      if (ok && !wasOk) { try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {} }
+      wasOk = ok;
+    }
+  }
+
+  function updateQibla() {
+    qBearing = bearingTo(loc.lat, loc.lng);
+    paintCompass();
+  }
+
+  function camSupported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+
+  function inAppBrowser() {
+    var ua = navigator.userAgent || '';
+    return /\bwv\b|FBAN|FBAV|Instagram|WhatsApp|Telegram|Line\/|Snapchat|MicroMessenger|Twitter/i.test(ua);
+  }
+
+  function showCamMsg(main, sub) {
+    $('camMsgMain').textContent = main;
+    $('camMsgSub').textContent = sub || '';
+    $('camMsg').hidden = false;
+  }
+
+  function hideCamMsg() { $('camMsg').hidden = true; }
+
+  function camErrorText(err) {
+    var name = (err && err.name) || '';
+    if (inAppBrowser()) return ['انت جوه تطبيق', 'افتح الملف في كروم عشان الكاميرا تشتغل'];
+    if (name === 'NotAllowedError' || name === 'SecurityError') return ['مش مسموح بالكاميرا', 'اضغط جرّب تاني ووافق على الكاميرا'];
+    if (name === 'NotFoundError' || name === 'OverconstrainedError' || name === 'NotReadableError') return ['مفيش كاميرا شغالة على الموبايل ده', ''];
+    if (!window.isSecureContext) return ['الصفحة مش مسموحة بالكاميرا', 'افتح الملف في كروم'];
+    return ['الكاميرا مش شغالة', 'اضغط جرّب تاني'];
+  }
+
+  function startCam() {
+    if (camOn) return;
+    var v = $('cam');
+    if (!camSupported()) {
+      if (inAppBrowser()) showCamMsg('انت جوه تطبيق', 'افتح الملف في كروم عشان الكاميرا تشتغل');
+      else showCamMsg('المتصفح ده مش بيشغّل كاميرا', 'افتح الملف في كروم');
+      return;
+    }
+    function tryCam() {
+      return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+        .catch(function (err) {
+          if (err && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError' || err.name === 'TypeError')) {
+            return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          }
+          throw err;
+        });
+    }
+    tryCam()
+      .then(function (s) {
+        camStream = s; camOn = true;
+        v.srcObject = s; v.hidden = false;
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+        $('stage').classList.add('cam-on');
+        hideCamMsg();
+      })
+      .catch(function (err) {
+        var t = camErrorText(err);
+        showCamMsg(t[0], t[1]);
+      });
+  }
+
+  function stopCam() {
+    if (camStream) { try { camStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+    camStream = null; camOn = false;
+    var v = $('cam');
+    v.srcObject = null; v.hidden = true;
+    $('stage').classList.remove('cam-on');
+  }
+
+  function initQibla() {
+    if (window.DeviceOrientationEvent) {
+      window.addEventListener('deviceorientationabsolute', onOrient, true);
+      window.addEventListener('deviceorientation', onOrient, true);
+    }
+    updateQibla();
+    setTimeout(function () { if (!sensorSeen) paintCompass(); }, 1200);
+  }
+
+  /* ---------- city ---------- */
+  function renderCity() {
+    var box = $('cityList');
+    box.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    CITIES.forEach(function (c, i) {
+      var b = document.createElement('button');
+      b.className = 'cityRow' + (i === loc.index ? ' on' : '');
+      var n = document.createElement('span');
+      n.textContent = c.n;
+      b.appendChild(n);
+      if (i === loc.index) { var t = document.createElement('span'); t.textContent = '✓'; b.appendChild(t); }
+      b.addEventListener('click', function () { setCity(i); });
+      frag.appendChild(b);
+    });
+    box.appendChild(frag);
+    showView('view-city');
+  }
+
+  function setCity(i) {
+    state.city = i;
+    saveState();
+    loc = CITIES[i];
+    $('cityName').textContent = loc.n;
+    paintTimes();
+    updateQibla();
+    showView('view-home');
+  }
+
+  /* ---------- lists ---------- */
+  function renderList(kind) {
+    var data = kind === 'duas' ? DAILY.duas : DAILY.adhkar;
+    $('listTitle').textContent = kind === 'duas' ? 'الأدعية' : 'الأذكار';
+    var body = $('listBody');
+    body.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    data.forEach(function (item) {
+      var d = document.createElement('div');
+      d.className = 'card item';
+      var tag = document.createElement('div');
+      tag.className = 'itemTag';
+      tag.textContent = item.c;
+      var tx = document.createElement('div');
+      tx.className = 'itemText';
+      tx.textContent = item.t;
+      var src = document.createElement('div');
+      src.className = 'itemSrc';
+      src.textContent = item.s || '';
+      d.appendChild(tag); d.appendChild(tx); d.appendChild(src);
+      frag.appendChild(d);
+    });
+    body.appendChild(frag);
+    $('listNote').textContent = data.length + ' — من حصن المسلم للمؤلف سعيد بن علي بن وهف القحطاني';
+    showView('view-list');
+  }
+
+  /* ---------- views ---------- */
+  function showView(id) {
+    ['view-home', 'view-qibla', 'view-list', 'view-city'].forEach(function (v) {
+      $(v).hidden = (v !== id);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function refreshHeader() {
+    $('dateLine').textContent = dateLabel(new Date());
+    $('cityName').textContent = loc.n;
+  }
+
+  /* ---------- day rollover ---------- */
+  function checkDay() {
+    var k = dayKey(new Date());
+    if (k !== todayKey) {
+      todayKey = k;
+      refreshHeader();
+      paintTimes();
+      renderDaily();
+      render();
+    }
+  }
+
+  /* ---------- boot ---------- */
+  CITIES.forEach(function (c, i) { c.index = i; });
+  loc = CITIES[state.city];
+
+  buildRows();
+  paintTimes();
+  refreshHeader();
+  renderDaily();
+  render();
+  initQibla();
+
+  $('btnQibla').addEventListener('click', function () { showView('view-qibla'); paintCompass(); startCam(); });
+  $('backQibla').addEventListener('click', function () { stopCam(); showView('view-home'); });
+  $('btnDuas').addEventListener('click', function () { renderList('duas'); });
+  $('btnAdhkar').addEventListener('click', function () { renderList('adhkar'); });
+  $('backList').addEventListener('click', function () { showView('view-home'); });
+  $('btnCity').addEventListener('click', function () { renderCity(); });
+  $('camRetry').addEventListener('click', function () { hideCamMsg(); startCam(); });
+  $('backCity').addEventListener('click', function () { showView('view-home'); });
+
+  setInterval(checkDay, 30000);
+  document.addEventListener('visibilitychange', function () { checkDay(); if (document.hidden && camOn) stopCam(); });
+})();
+</script>
+</body>
+</html>
