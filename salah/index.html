@@ -600,7 +600,7 @@ if (typeof module !== 'undefined') module.exports = CALC;
   }
 
   var rawHeading = null, absHeading = false, northOffset = null;
-  var sensorSeen = false, wasOk = false;
+  var sensorSeen = false, wasOk = false, calibStep = 0, calibNote = 0;
   var camStream = null, camOn = false, camFailed = false;
 
   function compassHeading(a, b, g) {
@@ -631,6 +631,15 @@ if (typeof module !== 'undefined') module.exports = CALC;
     paintCompass();
   }
 
+  function screenAngle() {
+    var a = 0;
+    try {
+      if (window.screen && screen.orientation && typeof screen.orientation.angle === 'number') a = screen.orientation.angle;
+      else if (typeof window.orientation === 'number') a = window.orientation;
+    } catch (e) { a = 0; }
+    return ((a % 360) + 360) % 360;
+  }
+
   function effectiveHeading() {
     if (rawHeading === null) return null;
     if (northOffset !== null) return (rawHeading - northOffset + 360) % 360;
@@ -642,12 +651,22 @@ if (typeof module !== 'undefined') module.exports = CALC;
     var b = $('btnNorth');
     if (!sensorSeen) { b.hidden = true; return; }
     b.hidden = false;
-    b.textContent = (northOffset !== null) ? 'ظبط الشمال تاني' : 'خلّي شمال قصادك واضغط هنا';
+    if (calibStep === 1) b.textContent = 'تمام';
+    else if (northOffset !== null) b.textContent = 'ظبط الشمال تاني';
+    else b.textContent = 'خلّي شمال قصادك واضغط هنا';
   }
 
   function calibrateNorth() {
     if (rawHeading === null) return;
+    if (calibStep === 0) {
+      calibStep = 1;
+      updateNorthBtn();
+      paintCompass();
+      return;
+    }
     northOffset = rawHeading;
+    calibStep = 0;
+    calibNote = Date.now() + 2500;
     updateNorthBtn();
     paintCompass();
     try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {}
@@ -658,6 +677,7 @@ if (typeof module !== 'undefined') module.exports = CALC;
   function paintCompass() {
     var b = qBearing;
     var h = effectiveHeading();
+    if (h !== null) h = (h + screenAngle()) % 360;
     var known = h !== null;
     var rot = known ? h : 0;
     $('dialFace').style.transform = 'rotate(' + (-rot) + 'deg)';
@@ -669,6 +689,21 @@ if (typeof module !== 'undefined') module.exports = CALC;
     $('qiblaMini').textContent = Math.round(b) + '°';
 
     var guide = $('qGuide'), badge = $('okBadge');
+    if (calibStep === 1) {
+      guide.className = 'qGuide';
+      guide.textContent = 'واقف ناحية الشمال؟ دوس تمام';
+      badge.className = 'okBadge';
+      wasOk = false;
+      return;
+    }
+    if (calibNote && Date.now() < calibNote) {
+      guide.className = 'qGuide ok';
+      guide.textContent = 'تمام، الشمال اتظبط ✓';
+      badge.className = 'okBadge';
+      wasOk = false;
+      setTimeout(paintCompass, 2600);
+      return;
+    }
     if (!known) {
       guide.className = 'qGuide';
       guide.textContent = 'خلي شمال قصادك، وبعدين لف ناحية السهم';
@@ -865,6 +900,8 @@ if (typeof module !== 'undefined') module.exports = CALC;
   $('btnNorth').addEventListener('click', calibrateNorth);
   $('backCity').addEventListener('click', function () { showView('view-home'); });
 
+  window.addEventListener('orientationchange', paintCompass);
+  window.addEventListener('resize', paintCompass);
   setInterval(checkDay, 30000);
   document.addEventListener('visibilitychange', function () { checkDay(); if (document.hidden && camOn) stopCam(); });
 })();
