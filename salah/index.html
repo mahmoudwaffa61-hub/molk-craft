@@ -111,6 +111,8 @@
   .gameLives{font-size:15px;color:#e2603c;letter-spacing:2px}
   #view-game{min-height:calc(100vh - 40px)}
   .gameStage{position:relative;flex:1;min-height:430px;border-radius:20px;overflow:hidden;border:1px solid #e4e9f0;background:#eaf3fb}
+  .gameExit{position:absolute;top:10px;right:10px;z-index:6;display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #efbdb6;color:#a5271c;border-radius:99px;padding:12px 18px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(20,40,30,.14);-webkit-tap-highlight-color:transparent}
+  .gameExit svg{display:block}
   #gameCanvas{position:absolute;inset:0;display:block;width:100%;height:100%}
   .qPanel{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.98);border-top:1px solid #e4e9f0;border-radius:18px 18px 0 0;padding:13px 13px 15px;display:flex;flex-direction:column;gap:9px;max-height:86%;overflow:auto}
   .qPanel[hidden]{display:none}
@@ -302,6 +304,7 @@
   </div>
   <div class="gameStage">
     <canvas id="gameCanvas"></canvas>
+    <button class="gameExit" id="btnExit"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg><span>خروج</span></button>
     <div class="qPanel" id="qPanel" hidden>
       <div class="qPanelTitle">كمّل الكلام</div>
       <div class="qPrompt" id="qPrompt"></div>
@@ -1738,6 +1741,7 @@ var GAME = (function () {
   $('btnCity').addEventListener('click', function () { renderCity(); });
   $('btnGame').addEventListener('click', function () { showView('view-game'); GAME.start(); });
   $('backGame').addEventListener('click', function () { GAME.stop(); showView('view-home'); });
+  $('btnExit').addEventListener('click', function () { GAME.stop(); showView('view-home'); });
   $('camRetry').addEventListener('click', function () { hideCamMsg(); startCam(); });
   $('btnNorth').addEventListener('click', calibrateNorth);
   $('backCity').addEventListener('click', function () { showView('view-home'); });
