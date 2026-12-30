@@ -3325,7 +3325,7 @@ COLORS.forEach((c,i)=>{
    Codes are signed with a secret, so they cannot be counted up or guessed.
    This is casual protection only: anyone who reads this file can see the
    secret and forge a code. There is no server to check against. */
-const KC_BUY_LINK=true; /* false in the portal builds: no external links */
+const KC_BUY_LINK=false; /* false in the portal builds: no external links */
 const KC_SECRET='A6E1DFF5E2BE8B2E';
 /* OWNER VAULT CODE: credits 20,000,000 coins.
    Once per device (localStorage) and once per signed-in account (users/{uid}.vaultUsed).
@@ -3929,7 +3929,7 @@ function accCreds(){return {email:(($('accEmail')||{}).value||'').trim(), pass:(
   fbAuth.createUserWithEmailAndPassword(c.email,c.pass).then(function(){accMsg('',true);},function(e){accMsg(accErrText(e),false);});
 };}
 {const b=$('accOut');if(b)b.onclick=function(){SFX.click();fbAuth.signOut().then(function(){renderAuth();},function(){});};}
-if(!KC_BUY_LINK){['buyBtn','rwWa','rwSep'].forEach(function(id){var e=$(id);if(e)e.style.display='none';});}
+if(!KC_BUY_LINK){['buyBtn','rwWa','rwSep','rwPacks'].forEach(function(id){var e=$(id);if(e)e.style.display='none';});}
 window.__kcReady=true;
 try{adInit();}catch(_){}
 
