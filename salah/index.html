@@ -1577,9 +1577,12 @@ var GAME = (function () {
   }
 
   /* ---------------- audio player ---------------- */
+  var AYAH_BASE = 'https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/';
   var audio = null;
   var curIdx = -1;
   var playing = false;
+  var playMode = 'whole';
+  var playAyah = 0;
   var audioMsg = '';
   var audioErr = false;
 
@@ -1590,7 +1593,16 @@ var GAME = (function () {
     audio.addEventListener('timeupdate', paintTime);
     audio.addEventListener('loadedmetadata', paintTime);
     audio.addEventListener('ended', function () {
-      playing = false; paintPlayer(); audioMsg = 'خلصت السورة ✓'; paintMsg();
+      if (playMode === 'portion' && playAyah < rng.to) {
+        playAyah++;
+        loadAyah();
+        var pp = audio.play();
+        if (pp && pp.catch) pp.catch(function () { playing = false; paintPlayer(); });
+        return;
+      }
+      playing = false; paintPlayer();
+      audioMsg = (playMode === 'portion') ? 'خلصت الآيات ✓' : 'خلصت السورة ✓';
+      paintMsg();
     });
     audio.addEventListener('error', function () {
       playing = false; audioErr = true;
@@ -1600,6 +1612,17 @@ var GAME = (function () {
     return audio;
   }
   function srcFor(i) { return QURAN_AUDIO_BASE + pad3(i + 1) + '.mp3'; }
+  function ayahSrc(i, a) { return AYAH_BASE + pad3(i + 1) + pad3(a) + '.mp3'; }
+  function portionCount() { return rng.to - rng.from + 1; }
+  function isWholeRange() { return curIdx >= 0 && rng.from === 1 && rng.to === total(curIdx); }
+  function loadAyah() {
+    var a = ensureAudio();
+    a.src = ayahSrc(curIdx, playAyah);
+    a.preload = 'auto';
+    audioErr = false;
+    audioMsg = 'الآية ' + playAyah + ' من ' + rng.to;
+    paintMsg(); paintTime();
+  }
 
   function fmt(s) {
     s = Math.max(0, Math.floor(s || 0));
@@ -1611,6 +1634,13 @@ var GAME = (function () {
     if (!t || !b) return;
     var cur = (audio && audio.currentTime) || 0;
     var dur = (audio && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 0;
+    if (playMode === 'portion' && curIdx >= 0) {
+      t.textContent = 'الآية ' + playAyah + ' من ' + rng.to;
+      var frac = dur ? Math.min(1, cur / dur) : 0;
+      var pos = (playAyah - rng.from) + frac;
+      b.style.width = Math.min(100, (pos / Math.max(1, portionCount())) * 100) + '%';
+      return;
+    }
     t.textContent = fmt(cur) + (dur ? ' / ' + fmt(dur) : '');
     b.style.width = dur ? Math.min(100, (cur / dur) * 100) + '%' : '0%';
   }
@@ -1635,6 +1665,9 @@ var GAME = (function () {
     from = Math.max(1, Math.min(t, parseInt(from, 10) || 1));
     to = Math.max(from, Math.min(t, parseInt(to, 10) || from));
     rng.from = from; rng.to = to;
+    playAyah = from;
+    if (playing) { try { if (audio) audio.pause(); } catch (e) {} playing = false; paintPlayer(); }
+    if (audio && audioMsg.indexOf('خلصت') === 0) { audioMsg = ''; paintMsg(); }
     var line = $('rangeLine');
     if (line) line.textContent = (from === 1 && to === t) ? 'السورة كلها' : ('الآية ' + from + ' لـ ' + to);
     var f = $('rangeFrom'), g = $('rangeTo');
@@ -1680,7 +1713,7 @@ var GAME = (function () {
     paintMemTag();
     paintPlayer(); paintMsg(); paintTime();
     if (audio) { try { audio.pause(); } catch (e) {} }
-    playing = false; paintPlayer();
+    playing = false; playMode = 'whole'; playAyah = from; paintPlayer();
     show('view-surah');
   }
 
@@ -1701,8 +1734,15 @@ var GAME = (function () {
     if (playing) { try { a.pause(); } catch (e) {} playing = false; paintPlayer(); return; }
     if (curIdx < 0) return;
     audioMsg = ''; audioErr = false; paintMsg();
-    var want = srcFor(curIdx);
-    if (a.src !== want) { a.src = want; a.preload = 'auto'; }
+    if (isWholeRange()) {
+      playMode = 'whole';
+      var want = srcFor(curIdx);
+      if (a.src !== want) { a.src = want; a.preload = 'auto'; }
+    } else {
+      playMode = 'portion';
+      if (!(playAyah >= rng.from && playAyah <= rng.to)) playAyah = rng.from;
+      loadAyah();
+    }
     var p = a.play();
     if (p && p.catch) p.catch(function () {
       playing = false; audioErr = true;
