@@ -3929,7 +3929,8 @@ function accCreds(){return {email:(($('accEmail')||{}).value||'').trim(), pass:(
   fbAuth.createUserWithEmailAndPassword(c.email,c.pass).then(function(){accMsg('',true);},function(e){accMsg(accErrText(e),false);});
 };}
 {const b=$('accOut');if(b)b.onclick=function(){SFX.click();fbAuth.signOut().then(function(){renderAuth();},function(){});};}
-if(!KC_BUY_LINK){['buyBtn','rwWa','rwSep','rwPacks'].forEach(function(id){var e=$(id);if(e)e.style.display='none';});}
+if(!KC_BUY_LINK){['buyBtn','rwWa','rwSep','rwPacks'].forEach(function(id){var e=$(id);if(e)e.style.display='none';});
+  document.querySelectorAll('[data-t="rStep"]').forEach(function(e){e.style.display='none';});}
 window.__kcReady=true;
 try{adInit();}catch(_){}
 
