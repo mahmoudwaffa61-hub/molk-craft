@@ -223,6 +223,11 @@
   .qHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px}
   .qHead .who{font-size:12px;color:#9aa6b6}
   .qHead .mem{font-size:12px;color:#0d7a44;font-weight:700}
+  .qSearch{position:sticky;top:0;z-index:3;background:#f4f6f9;padding:2px 0 4px}
+  .qInput{width:100%;background:#fff;border:1px solid #e4e9f0;border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;color:#16202e}
+  .qInput:focus{outline:none;border-color:#bfe3cb;box-shadow:0 0 0 3px #eef8f1}
+  .qInput::placeholder{color:#9aa6b6}
+  .qEmpty{font-size:12.5px;color:#9aa6b6;text-align:center;padding:10px 0}
   .quranList{display:flex;flex-direction:column;gap:7px}
   .sRow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e4e9f0;border-radius:14px;padding:11px 13px;font:inherit;color:inherit;cursor:pointer;text-align:start;width:100%}
   .sRow .sNum{width:26px;height:26px;border-radius:8px;background:#f2f5f8;color:#6b7a8d;display:grid;place-items:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;flex:0 0 auto}
@@ -409,7 +414,11 @@
     <span class="who">بصوت ياسر الدوسري</span>
     <span class="mem" id="quranMem">حفظت 0 من 114</span>
   </div>
+  <div class="qSearch">
+    <input id="quranSearch" class="qInput" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="اكتب اسم السورة">
+  </div>
   <div class="quranList" id="quranList"></div>
+  <div class="qEmpty" id="quranEmpty" hidden>مفيش سورة بالاسم ده</div>
 </section>
 
 <section class="view" id="view-surah" hidden>
@@ -1627,12 +1636,41 @@ var GAME = (function () {
     box.innerHTML = '';
     box.appendChild(frag);
     paintMemCount();
+    applyFilter();
   }
   function paintMemCount() {
     var c = $('quranMem');
     if (c) c.textContent = 'حفظت ' + Object.keys(mem).length + ' من 114';
   }
-  function openList() { renderList(); show('view-quran'); }
+  function normAr(x) {
+    return String(x || '')
+      .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '')
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function applyFilter() {
+    var box = $('quranList'), inp = $('quranSearch');
+    if (!box) return;
+    var q = normAr(inp ? inp.value : '');
+    var digits = /^[0-9]+$/.test(q);
+    var rows = box.children, shown = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var name = normAr(QURAN_SURAHS[i][0]);
+      var hit = !q || name.indexOf(q) >= 0 || name.replace(/^ال/, '').indexOf(q) >= 0 || (digits && String(i + 1).indexOf(q) === 0);
+      rows[i].style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    }
+    var em = $('quranEmpty');
+    if (em) em.hidden = shown > 0;
+  }
+  function openList() {
+    var inp = $('quranSearch');
+    if (inp) inp.value = '';
+    renderList();
+    show('view-quran');
+  }
 
   /* ---------------- recitation counting ---------------- */
   var rec = null;
@@ -1765,6 +1803,11 @@ var GAME = (function () {
   /* ---------------- wiring ---------------- */
   function init() {
     $('btnQuran').addEventListener('click', openList);
+    var qi = $('quranSearch');
+    if (qi) {
+      qi.addEventListener('input', applyFilter);
+      qi.addEventListener('search', applyFilter);
+    }
     $('backQuran').addEventListener('click', function () { stopAudio(); show('view-home'); });
     $('backSurah').addEventListener('click', function () { stopAudio(); renderList(); show('view-quran'); });
     $('surahPlay').addEventListener('click', togglePlay);
