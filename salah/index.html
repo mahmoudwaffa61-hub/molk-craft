@@ -271,6 +271,32 @@
   .nCell.now{background:#16a34a;color:#fff;font-weight:800}
   .recActions{display:flex;gap:8px;margin-top:12px}
   .recActions button{flex:1;background:#f7f9fb;border:1px solid #e4e9f0;border-radius:12px;padding:11px;font:inherit;font-size:14px;color:#41506a;cursor:pointer}
+  /* ---------- mushaf page ---------- */
+  .mshModes{display:flex;gap:6px;background:#eef2f7;padding:4px;border-radius:14px}
+  .mshModes button{flex:1;border:0;background:transparent;border-radius:11px;padding:11px 6px;font:inherit;font-size:14px;font-weight:800;color:#5b6b7c;cursor:pointer}
+  .mshModes button.on{background:#fff;color:#0d7a44;box-shadow:0 1px 4px rgba(15,23,42,.10)}
+  .mshWrap{background:#fffdf4;border:1px solid #e8dfc6;border-radius:18px;padding:10px 12px 14px}
+  .mshHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#8b7f5f;padding:2px 2px 8px;border-bottom:1px solid #efe6cd}
+  .mshHead span:first-child{font-weight:800;color:#0d7a44}
+  .mshBody{direction:rtl;text-align:justify;text-align-last:center;font-size:20px;line-height:2.2;color:#1b1b1b;padding:10px 2px 2px;word-spacing:.05em}
+  .mshBsm{display:block;text-align:center;font-size:18px;color:#0d7a44;margin:2px 0 8px}
+  .mshSura{display:block;text-align:center;font-size:12.5px;color:#8b7f5f;margin:10px 0 8px;padding:4px 0;border-top:1px solid #efe6cd;border-bottom:1px solid #efe6cd}
+  .ay{border-radius:8px}
+  .ay.cur{background:#eef8f1;box-shadow:0 0 0 2px #d6eedd}
+  .ay.done{background:#f6fbf7}
+  .mshBody.blank .w{display:none}
+  .mshBody.blank .w.on{display:inline}
+  .ayNum{display:inline-grid;place-items:center;min-width:21px;height:21px;margin:0 3px;font-size:11px;color:#0d7a44;font-weight:700;border-radius:50%;border:1px solid #cfe6d7;background:#f2fbf5;vertical-align:middle}
+  .mshStat{font-size:12px;color:#6b7a8c;text-align:center;min-height:16px}
+  .mshStat.ok{color:#0d7a44;font-weight:700}
+  .mshStat.bad{color:#b4231a}
+  .mshRetry{background:#fff;border:1px solid #f0c4bf;color:#b4231a;border-radius:12px;padding:10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;width:100%}
+  .mshBar{display:flex;gap:8px}
+  .mshBar[hidden]{display:none}
+  .mshBar button{flex:1;background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:11px 6px;font:inherit;font-size:13px;font-weight:700;color:#334155;cursor:pointer}
+  .mshBar button.on{background:#16a34a;color:#fff;border-color:#16a34a}
+  .mshNav{display:flex;gap:8px}
+  .mshNav button{flex:1;background:#f7f9fb;border:1px solid #e4e9f0;border-radius:12px;padding:10px;font:inherit;font-size:12.5px;color:#41506a;cursor:pointer}
 </style>
 </head>
 <body>
@@ -446,6 +472,7 @@
     <div class="plNav">
       <button id="surahPrev">اللي قبلها</button>
       <button id="surahNext">اللي بعدها</button>
+      <button id="surahPage">الصفحة</button>
     </div>
     <div class="plMsg" id="surahMsg"></div>
   </div>
@@ -468,6 +495,38 @@
   </div>
   <button class="memBtn" id="surahMem">حفظت</button>
   <button class="micBig" id="surahMic"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" fill="currentColor"/><path d="M5.5 11a1 1 0 0 1 2 0 4.5 4.5 0 0 0 9 0 1 1 0 0 1 2 0 6.5 6.5 0 0 1-5.5 6.42V21a1 1 0 0 1-2 0v-3.58A6.5 6.5 0 0 1 5.5 11z" fill="currentColor"/></svg><span>قول السورة</span></button>
+</section>
+
+<section class="view" id="view-page" hidden>
+  <div class="subhead">
+    <button class="back" id="backPage">رجوع</button>
+    <div class="subtitle" id="pageTitle">صفحة المصحف</div>
+  </div>
+  <div class="mshModes">
+    <button type="button" id="modeSheikh" class="on">الشيخ بيقرأ</button>
+    <button type="button" id="modeMe">أنا بقول</button>
+  </div>
+  <div class="mshWrap">
+    <div class="mshHead"><span id="mshSuraName">—</span><span id="mshPageNum">صفحة —</span></div>
+    <div class="mshBody" id="mshBody"></div>
+  </div>
+  <div class="mshStat" id="mshStat"></div>
+  <button class="mshRetry" id="mshRetry" hidden>جرّب تاني</button>
+  <div class="mshBar" id="mshAudioBar">
+    <button id="mshPlay">▶ استمع</button>
+    <button id="mshPrevAyah">الآية اللي قبلها</button>
+    <button id="mshNextAyah">اللي بعدها</button>
+  </div>
+  <div class="mshBar" id="mshMicBar" hidden>
+    <button id="mshRepeat">أعد الآية</button>
+    <button id="mshSkip">الآية اللي بعدها</button>
+    <button id="mshMicStop">وقف المايك</button>
+  </div>
+  <div class="mshNav">
+    <button id="mshPrevPage">الصفحة اللي قبلها</button>
+    <button id="mshNextPage">الصفحة اللي بعدها</button>
+  </div>
+  <button class="memBtn" id="mshMem" hidden>حفظت</button>
 </section>
 
 <section class="view" id="view-recita" hidden>
@@ -1615,6 +1674,7 @@ var GAME = (function () {
   function ayahSrc(i, a) { return AYAH_BASE + pad3(i + 1) + pad3(a) + '.mp3'; }
   function portionCount() { return rng.to - rng.from + 1; }
   function isWholeRange() { return curIdx >= 0 && rng.from === 1 && rng.to === total(curIdx); }
+  function wholeStream() { return isWholeRange() && total(curIdx) > 20; }
   function loadAyah() {
     var a = ensureAudio();
     a.src = ayahSrc(curIdx, playAyah);
@@ -1622,6 +1682,7 @@ var GAME = (function () {
     audioErr = false;
     audioMsg = '';
     paintMsg(); paintTime();
+    mshOnAyah(curIdx, playAyah);
   }
 
   function fmt(s) {
@@ -1655,6 +1716,8 @@ var GAME = (function () {
     if (!b) return;
     b.textContent = playing ? '❚❚ وقف' : '▶ استمع';
     b.className = 'plBtn' + (playing ? ' on' : '');
+    var mp = $('mshPlay');
+    if (mp) { mp.textContent = playing ? '❚❚ وقف' : '▶ استمع'; mp.className = playing ? 'on' : ''; }
   }
 
   /* ---------------- portion chooser ---------------- */
@@ -1703,6 +1766,7 @@ var GAME = (function () {
 
   function openSurah(i) {
     curIdx = i;
+    MSH.open = false; MSH.s = 0; MSH.a = 0; stopRec();
     audioMsg = ''; audioErr = false;
     var s = QURAN_SURAHS[i];
     $('surahTitle').textContent = 'سورة ' + s[0];
@@ -1734,7 +1798,7 @@ var GAME = (function () {
     if (playing) { try { a.pause(); } catch (e) {} playing = false; paintPlayer(); return; }
     if (curIdx < 0) return;
     audioMsg = ''; audioErr = false; paintMsg();
-    if (isWholeRange()) {
+    if (wholeStream()) {
       playMode = 'whole';
       var want = srcFor(curIdx);
       if (a.src !== want) { a.src = want; a.preload = 'auto'; }
@@ -1750,6 +1814,7 @@ var GAME = (function () {
       paintPlayer(); paintMsg();
     });
     playing = true; paintPlayer();
+    mshFollowStart();
   }
   function stepSurah(d) {
     var n = curIdx + d;
@@ -1988,12 +2053,421 @@ var GAME = (function () {
       markRange(rec.idx, rec.from, rec.to);
     });
 
+    /* mushaf page mode */
+    if ($('surahPage')) $('surahPage').addEventListener('click', function () { openMsh('sheikh'); });
+    if ($('backPage')) $('backPage').addEventListener('click', function () { stopRec(); MSH.open = false; paintMemTag(); show('view-surah'); });
+    if ($('modeSheikh')) $('modeSheikh').addEventListener('click', function () { if (MSH.mode !== 'sheikh') setMshMode('sheikh'); });
+    if ($('modeMe')) $('modeMe').addEventListener('click', function () { if (MSH.mode !== 'me') setMshMode('me'); });
+    if ($('mshPlay')) $('mshPlay').addEventListener('click', function () { if (curIdx < 0) return; togglePlay(); mshFollowStart(); });
+    if ($('mshPrevAyah')) $('mshPrevAyah').addEventListener('click', function () { mshStepAyah(-1); });
+    if ($('mshNextAyah')) $('mshNextAyah').addEventListener('click', function () { mshStepAyah(1); });
+    if ($('mshRepeat')) $('mshRepeat').addEventListener('click', mshRepeat);
+    if ($('mshSkip')) $('mshSkip').addEventListener('click', mshSkip);
+    if ($('mshMicStop')) $('mshMicStop').addEventListener('click', function () {
+      var b = $('mshMicStop');
+      if (MSH.listening) { stopRec(); b.textContent = 'شغّل المايك'; mshStat('وقفنا. دوس «شغّل المايك» لو حبيت تكمّل.'); }
+      else { MSH.heard = 0; startRec(); b.textContent = 'وقف المايك'; }
+    });
+    if ($('mshPrevPage')) $('mshPrevPage').addEventListener('click', function () { goPage((MSH.page || 1) - 1); });
+    if ($('mshNextPage')) $('mshNextPage').addEventListener('click', function () { goPage((MSH.page || 1) + 1); });
+    if ($('mshMem')) $('mshMem').addEventListener('click', function () {
+      if (curIdx < 0) return;
+      markRange(curIdx, rng.from, rng.to);
+      $('mshMem').textContent = 'حفظت ✓'; $('mshMem').className = 'memBtn done';
+    });
+    if ($('mshRetry')) $('mshRetry').addEventListener('click', function () {
+      mshRetry(false);
+      if (MSH.s) gotoAyah(MSH.s, MSH.a, true); else goPage(MSH.page || 1);
+    });
+
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { stopAudio(); stopMic(); }
+      if (document.hidden) { stopAudio(); stopMic(); stopRec(); }
     });
   }
 
-  window.QURAN = { init: init, openList: openList, stopAll: function () { stopAudio(); endRecita(); } };
+  /* ================= mushaf page mode ================= */
+  var MSH = {
+    open: false, mode: 'sheikh', page: 0, s: 0, a: 0, data: null,
+    words: [], spans: [], shown: 0, heard: 0, rec: null, listening: false,
+    finished: false, retry: null
+  };
+  var MSH_API = 'https://api.alquran.cloud/v1/';
+  var PAGE_KEY = 'mshPage:';
+  var MAP_KEY = 'mshMap:';
+  var pageMem = {}, mapMem = {};
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function mshStat(txt, cls) {
+    var el = $('mshStat');
+    if (!el) return;
+    el.textContent = txt || '';
+    el.className = 'mshStat' + (cls ? ' ' + cls : '');
+  }
+  function mshRetry(show) {
+    var b = $('mshRetry');
+    if (b) b.hidden = !show;
+  }
+  function apiGet(url) {
+    return fetch(url, { mode: 'cors' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j || j.status !== 'OK' || !j.data) throw new Error('bad');
+      return j.data;
+    });
+  }
+  function surahMap(i) {
+    if (mapMem[i]) return Promise.resolve(mapMem[i]);
+    var raw = lsGet(MAP_KEY + (i + 1));
+    if (raw) { try { mapMem[i] = JSON.parse(raw); return Promise.resolve(mapMem[i]); } catch (e) {} }
+    return apiGet(MSH_API + 'surah/' + (i + 1) + '/quran-uthmani').then(function (d) {
+      var m = {};
+      (d.ayahs || []).forEach(function (a) { m[a.numberInSurah] = a.page; });
+      mapMem[i] = m; lsSet(MAP_KEY + (i + 1), JSON.stringify(m));
+      return m;
+    });
+  }
+  function pageData(p) {
+    if (pageMem[p]) return Promise.resolve(pageMem[p]);
+    var raw = lsGet(PAGE_KEY + p);
+    if (raw) { try { pageMem[p] = JSON.parse(raw); return Promise.resolve(pageMem[p]); } catch (e) {} }
+    return apiGet(MSH_API + 'page/' + p + '/quran-uthmani').then(function (d) {
+      var rows = (d.ayahs || []).map(function (a) {
+        return { s: a.surah.number, a: a.numberInSurah, t: a.text };
+      });
+      var out = { p: p, ayahs: rows };
+      pageMem[p] = out; lsSet(PAGE_KEY + p, JSON.stringify(out));
+      return out;
+    });
+  }
+
+  /* ---------- words ---------- */
+  function normWord(w) {
+    var x = normAr(w).replace(/[^\u0621-\u064A]/g, '');
+    if (x.length > 4 && x.slice(0, 2) === 'ال') x = x.slice(2);
+    return x;
+  }
+  function wordEq(a, b) {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    if (a.length >= 3 && b.length >= 3 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return true;
+    return false;
+  }
+  var BSML_WORDS = null;
+  function splitBasmala(txt, s, a) {
+    var t = String(txt || '');
+    if (a !== 1 || s === 1 || s === 9) return { bsm: false, t: t };
+    var ws = t.split(/\s+/).filter(Boolean);
+    if (ws.length < 6) return { bsm: false, t: t };
+    if (!BSML_WORDS) BSML_WORDS = ['بسم', 'الله', 'الرحمن', 'الرحيم'].map(normWord).join(' ');
+    var head = ws.slice(0, 4).map(normWord).join(' ');
+    if (head === BSML_WORDS) return { bsm: true, t: ws.slice(4).join(' ') };
+    return { bsm: false, t: t };
+  }
+
+  /* ---------- render ---------- */
+  function renderPage(d) {
+    var body = $('mshBody');
+    if (!body) return;
+    MSH.data = d;
+    var html = '', lastS = 0;
+    d.ayahs.forEach(function (a) {
+      var nm = (a.s >= 1 && a.s <= 114) ? QURAN_SURAHS[a.s - 1][0] : '';
+      if (a.s !== lastS) {
+        html += '<span class="mshSura">سورة ' + esc(nm) + '</span>';
+        lastS = a.s;
+      }
+      var sp = splitBasmala(a.t, a.s, a.a);
+      html += '<span class="ay" data-s="' + a.s + '" data-a="' + a.a + '">';
+      if (sp.bsm) html += '<span class="mshBsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>';
+      var ws = sp.t.split(/\s+/).filter(Boolean);
+      for (var k = 0; k < ws.length; k++) html += '<span class="w">' + esc(ws[k]) + '</span> ';
+      html += '<span class="ayNum">' + arNum(a.a) + '</span></span> ';
+    });
+    body.innerHTML = html;
+    body.classList.toggle('blank', MSH.mode === 'me');
+    paintPageHead();
+  }
+
+  function paintPageHead() {
+    var nm = '';
+    var s = MSH.s || (MSH.data && MSH.data.ayahs.length ? MSH.data.ayahs[0].s : 0);
+    if (s >= 1 && s <= 114) nm = 'سورة ' + QURAN_SURAHS[s - 1][0];
+    var n = $('mshSuraName');
+    if (n) n.textContent = nm || 'المصحف';
+    var pn = $('mshPageNum');
+    if (pn) pn.textContent = 'صفحة ' + arNum(MSH.page || 0);
+    var t = $('pageTitle');
+    if (t) t.textContent = MSH.mode === 'me' ? 'أنا بقول' : 'صفحة المصحف';
+  }
+
+  function curAyahEl() {
+    var body = $('mshBody');
+    if (!body || !MSH.s) return null;
+    return body.querySelector('.ay[data-s="' + MSH.s + '"][data-a="' + MSH.a + '"]');
+  }
+  function loadWords() {
+    var el = curAyahEl();
+    MSH.spans = []; MSH.words = [];
+    if (!el) return;
+    var ws = el.querySelectorAll('.w');
+    for (var k = 0; k < ws.length; k++) {
+      MSH.spans.push(ws[k]);
+      MSH.words.push(normWord(ws[k].textContent));
+    }
+  }
+  function resetWords() {
+    for (var k = 0; k < MSH.spans.length; k++) MSH.spans[k].classList.remove('on');
+    MSH.shown = 0;
+  }
+  function revealWord(n) { var sp = MSH.spans[n]; if (sp) sp.classList.add('on'); }
+
+  function paintCurrent(scroll) {
+    var body = $('mshBody');
+    if (!body) return;
+    var all = body.querySelectorAll('.ay');
+    for (var k = 0; k < all.length; k++) {
+      var el = all[k];
+      var cur = (+el.getAttribute('data-s') === MSH.s) && (+el.getAttribute('data-a') === MSH.a);
+      el.classList.toggle('cur', cur);
+      if (cur && scroll) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+    }
+    loadWords();
+    paintPageHead();
+  }
+
+  function ensurePage(p) {
+    if (MSH.page === p && MSH.data) return Promise.resolve(MSH.data);
+    mshRetry(false);
+    mshStat('بجيب الصفحة…');
+    return pageData(p).then(function (d) {
+      MSH.page = p;
+      renderPage(d);
+      return d;
+    }).catch(function (e) {
+      mshStat('محتاج نت عشان أجيب صفحة المصحف.', 'bad');
+      mshRetry(true);
+      throw e;
+    });
+  }
+
+  function gotoAyah(s, a, scroll, msg) {
+    MSH.s = s; MSH.a = a;
+    return surahMap(s - 1).then(function (m) {
+      var p = m[a] || MSH.page || 1;
+      return ensurePage(p).then(function () {
+        paintCurrent(scroll);
+        if (MSH.mode === 'me') { MSH.shown = 0; }
+        else { mshStat(msg || ''); }
+      });
+    }).catch(function () {
+      mshStat('محتاج نت عشان أجيب صفحة المصحف.', 'bad');
+      mshRetry(true);
+    });
+  }
+
+  function goPage(p) {
+    p = Math.max(1, Math.min(604, p));
+    MSH.s = 0; MSH.a = 0;
+    return ensurePage(p).then(function () {
+      var body = $('mshBody');
+      if (body) {
+        var all = body.querySelectorAll('.ay');
+        for (var k = 0; k < all.length; k++) all[k].classList.remove('cur');
+      }
+      mshStat(MSH.mode === 'me' ? 'اختار آية من السورة عشان تقولها.' : '');
+    }).catch(function () {});
+  }
+
+  /* ---------- modes ---------- */
+  function setMshMode(m) {
+    MSH.mode = (m === 'me') ? 'me' : 'sheikh';
+    var a = $('modeSheikh'), b = $('modeMe'), body = $('mshBody');
+    if (a) a.className = MSH.mode === 'sheikh' ? 'on' : '';
+    if (b) b.className = MSH.mode === 'me' ? 'on' : '';
+    if (body) body.classList.toggle('blank', MSH.mode === 'me');
+    var ab = $('mshAudioBar'), mb = $('mshMicBar'), mem = $('mshMem');
+    if (ab) ab.hidden = MSH.mode === 'me';
+    if (mb) mb.hidden = MSH.mode !== 'me';
+    if (mem) mem.hidden = true;
+    paintPageHead();
+    paintPlayer();
+    if (MSH.mode === 'me') startMe();
+    else { stopRec(); mshStat(''); }
+  }
+
+  function openMsh(mode) {
+    if (curIdx < 0) return;
+    MSH.open = true;
+    MSH.finished = false;
+    var a = (playAyah >= rng.from && playAyah <= rng.to) ? playAyah : rng.from;
+    MSH.s = curIdx + 1; MSH.a = a;
+    setMshMode(mode || MSH.mode);
+    show('view-page');
+    if (MSH.mode !== 'me') {
+      var hint = playing
+        ? ('الشيخ بيقرأ · الآية ' + arNum(a) + ' من ' + arNum(rng.to))
+        : ('الآية ' + arNum(a) + ' من ' + arNum(rng.to) + ' · دوس استمع والشيخ يمشي مع الصفحة');
+      gotoAyah(MSH.s, MSH.a, true, hint);
+    }
+  }
+
+  /* ---------- follow the reciter ---------- */
+  function mshOnAyah(i, a) {
+    if (!MSH.open || MSH.mode !== 'sheikh' || i !== curIdx) return;
+    if (playMode === 'whole') {
+      mshStat('السورة كلها. اختار «هحفظ قد إيه؟» عشان الصفحة تمشي مع كل آية.');
+      return;
+    }
+    gotoAyah(i + 1, a, true, 'الشيخ بيقرأ · الآية ' + arNum(a) + ' من ' + arNum(rng.to));
+  }
+  function mshFollowStart() {
+    if (curIdx < 0) return;
+    if (!MSH.open) { openMsh('sheikh'); return; }
+    if (MSH.mode === 'sheikh') mshOnAyah(curIdx, playAyah);
+  }
+  function mshStepAyah(d) {
+    if (curIdx < 0) return;
+    var a = Math.min(rng.to, Math.max(rng.from, (MSH.a || playAyah || rng.from) + d));
+    playAyah = a;
+    if (!wholeStream()) playMode = 'portion';
+    var was = playing;
+    if (was) { try { if (audio) audio.pause(); } catch (e) {} }
+    loadAyah();
+    if (was) {
+      playing = true;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { playing = false; paintPlayer(); });
+    }
+    paintPlayer();
+    mshOnAyah(curIdx, a);
+  }
+
+  /* ---------- "أنا بقول" ---------- */
+  function startMe() {
+    if (curIdx < 0) return;
+    stopAudio(); paintPlayer();
+    stopRec();
+    MSH.finished = false;
+    MSH.heard = 0;
+    var a = MSH.a || playAyah || rng.from;
+    MSH.s = curIdx + 1; MSH.a = a;
+    gotoAyah(MSH.s, MSH.a, true).then(function () {
+      resetWords();
+      if (MSH.mode === 'me') startRec();
+    });
+  }
+
+  function startRec() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      mshStat('المايك مش شغال في المتصفح ده. دوس «الآية اللي بعدها» وأنا بكمّل.', 'bad');
+      return;
+    }
+    if (MSH.rec) return;
+    var r = new SR();
+    r.lang = 'ar-SA';
+    r.continuous = true;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    r.onresult = function (ev) {
+      var txt = '';
+      for (var k = 0; k < ev.results.length; k++) txt += ev.results[k][0].transcript + ' ';
+      mshHeard(txt);
+    };
+    r.onerror = function (ev) {
+      var e = ev && ev.error;
+      if (e === 'not-allowed' || e === 'service-not-allowed') {
+        mshStat('محتاج إذن المايك. دوس على علامة القفل في المتصفح واسمح بالمايك.', 'bad');
+        MSH.listening = false;
+      }
+    };
+    r.onend = function () {
+      if (MSH.listening && MSH.rec === r) { try { r.start(); } catch (e) {} }
+    };
+    MSH.rec = r; MSH.listening = true;
+    try { r.start(); } catch (e) {}
+    mshStat('سامعك… قول الآية وأنا بكتبها.');
+  }
+
+  function stopRec() {
+    MSH.listening = false;
+    if (MSH.rec) { try { MSH.rec.stop(); } catch (e) {} }
+    MSH.rec = null;
+  }
+
+  function mshHeard(txt) {
+    if (MSH.mode !== 'me' || MSH.finished) return;
+    var ws = normAr(txt).split(' ').filter(Boolean);
+    if (ws.length <= MSH.heard) return;
+    var fresh = ws.slice(MSH.heard);
+    MSH.heard = ws.length;
+    for (var k = 0; k < fresh.length; k++) {
+      var w = normWord(fresh[k]);
+      if (!w) continue;
+      var hit = -1;
+      for (var d = 0; d <= 3; d++) {
+        var t = MSH.words[MSH.shown + d];
+        if (!t) break;
+        if (wordEq(w, t)) { hit = MSH.shown + d; break; }
+      }
+      if (hit < 0) continue;
+      while (MSH.shown <= hit) { revealWord(MSH.shown); MSH.shown++; }
+      if (MSH.shown >= MSH.words.length) { mshAyahDone(); return; }
+    }
+    mshStat('الآية ' + arNum(MSH.a) + ' · ' + arNum(MSH.shown) + ' كلمة من ' + arNum(MSH.words.length), 'ok');
+  }
+
+  function mshAyahDone() {
+    if (MSH.finished) return;
+    var el = curAyahEl();
+    if (el) el.classList.add('done');
+    try { if (navigator.vibrate) navigator.vibrate([20, 45, 20]); } catch (e) {}
+    var sNum = MSH.s, next = MSH.a + 1;
+    var surahAyahs = (sNum >= 1 && sNum <= 114) ? QURAN_SURAHS[sNum - 1][1] : 0;
+    if (next > surahAyahs || next > rng.to) { mshFinish(); return; }
+    gotoAyah(sNum, next, true).then(function () {
+      MSH.shown = 0;
+      if (!MSH.words.length) return;
+      mshStat('الآية ' + arNum(MSH.a) + ' · ٠ كلمة من ' + arNum(MSH.words.length), 'ok');
+    });
+  }
+
+  function mshFinish() {
+    MSH.finished = true;
+    stopRec();
+    var n = rng.to - rng.from + 1;
+    mshStat('خلصت ' + arNum(n) + ' آيات 👏', 'ok');
+    var b = $('mshMem');
+    if (b) { b.hidden = false; b.textContent = 'حفظت'; b.className = 'memBtn'; }
+  }
+
+  function mshRepeat() {
+    MSH.finished = false;
+    var b = $('mshMem');
+    if (b) b.hidden = true;
+    resetWords();
+    mshStat('الآية ' + arNum(MSH.a) + ' · ٠ كلمة من ' + arNum(MSH.words.length), 'ok');
+    if (!MSH.rec) { MSH.heard = 0; startRec(); }
+  }
+
+  function mshSkip() {
+    MSH.finished = false;
+    var sNum = MSH.s, next = MSH.a + 1;
+    var surahAyahs = (sNum >= 1 && sNum <= 114) ? QURAN_SURAHS[sNum - 1][1] : 0;
+    if (next > surahAyahs || next > rng.to) { mshFinish(); return; }
+    gotoAyah(sNum, next, true).then(function () {
+      MSH.shown = 0;
+      mshStat('الآية ' + arNum(MSH.a) + ' · ٠ كلمة من ' + arNum(MSH.words.length), 'ok');
+    });
+  }
+
+  window.QURAN = { init: init, openList: openList, stopAll: function () { stopAudio(); endRecita(); stopRec(); } };
 })();
 </script>
 <script>(function () {
@@ -2427,7 +2901,7 @@ var GAME = (function () {
 
   /* ---------- views ---------- */
   function showView(id) {
-    ['view-home', 'view-qibla', 'view-list', 'view-city', 'view-game', 'view-quran', 'view-surah', 'view-recita'].forEach(function (v) {
+    ['view-home', 'view-qibla', 'view-list', 'view-city', 'view-game', 'view-quran', 'view-surah', 'view-page', 'view-recita'].forEach(function (v) {
       $(v).hidden = (v !== id);
     });
     window.scrollTo(0, 0);
